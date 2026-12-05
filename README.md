@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚡ Sid Portfolio
+# ⚡ Sid Portfolio _
 
 **Production-Grade Distributed Engineering Showcase & Applied AI Ecosystem**
 
