@@ -1,10 +1,9 @@
-import { motion, useScroll, useTransform, useSpring, useInView } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
 import { MapPin, FolderGit2, ExternalLink } from "lucide-react";
-import CollaborativeCursorReveal from "./CollaborativeCursorReveal";
 import portfolioData from "../data.json";
 
-function ExperienceMilestone({ item, scrollYProgress, index, isActive }) {
+function ExperienceMilestone({ item, scrollYProgress, index }) {
   const isFirst = index === 0;
   const enterStart = isFirst ? 0.16 : 0.54;
   const enterEnd = isFirst ? 0.28 : 0.66;
@@ -64,30 +63,18 @@ function ExperienceMilestone({ item, scrollYProgress, index, isActive }) {
             : "right-0 items-start text-left pl-10"
         }`}
       >
-        <CollaborativeCursorReveal
-          direction={alignRightColumn ? "left" : "right"}
-          secondaryDirection={alignRightColumn ? "top" : "bottom"}
-          label={`Date // 0${index + 1}`}
-          secondaryLabel="Sync // Timeline"
-          theme="amber"
-          secondaryTheme="cream"
-          delay={0.1}
-          duration={4.8}
-          trigger={isActive}
-        >
-          <div className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.24em] text-gray-400 uppercase mb-1.5">
-            <span>Role 0{index + 1}</span>
-            {item.currentlyDoing && (
-              <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                Active
-              </span>
-            )}
-          </div>
-          <p className="font-mono text-accent-warm font-black tracking-[0.07em] text-xs lg:text-[0.88rem] uppercase whitespace-nowrap drop-shadow-[0_0_14px_rgba(255,107,43,0.35)]">
-            {item.period}
-          </p>
-        </CollaborativeCursorReveal>
+        <div className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.24em] text-gray-400 uppercase mb-1.5">
+          <span>Role 0{index + 1}</span>
+          {item.currentlyDoing && (
+            <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              Active
+            </span>
+          )}
+        </div>
+        <p className="font-mono text-accent-warm font-black tracking-[0.07em] text-xs lg:text-[0.88rem] uppercase whitespace-nowrap drop-shadow-[0_0_14px_rgba(255,107,43,0.35)]">
+          {item.period}
+        </p>
       </div>
 
       {/* Structural Unboxed Experience Content Directly on Stage (Zero Rectangular Card Div!) */}
@@ -102,17 +89,6 @@ function ExperienceMilestone({ item, scrollYProgress, index, isActive }) {
           alignRightColumn ? "md:ml-[54%] md:pl-6" : "md:mr-[54%] md:pr-6"
         }`}
       >
-        <CollaborativeCursorReveal
-          direction={alignRightColumn ? "right" : "left"}
-          secondaryDirection={alignRightColumn ? "bottom" : "top"}
-          label={`Role // 0${index + 1}`}
-          secondaryLabel="Impact // Build"
-          theme={index === 0 ? "ember" : "crimson"}
-          secondaryTheme="amber"
-          delay={0.22}
-          duration={5.0}
-          trigger={isActive}
-        >
         {/* Mobile Date Line */}
         <div className="flex md:hidden items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-accent-warm font-black whitespace-nowrap mb-1.5">
           <span>0{index + 1}</span>
@@ -176,7 +152,6 @@ function ExperienceMilestone({ item, scrollYProgress, index, isActive }) {
             </motion.li>
           ))}
         </ul>
-        </CollaborativeCursorReveal>
       </motion.div>
     </motion.div>
   );
@@ -184,7 +159,6 @@ function ExperienceMilestone({ item, scrollYProgress, index, isActive }) {
 
 export default function Experience() {
   const containerRef = useRef(null);
-  const isSectionInView = useInView(containerRef, { once: false, amount: 0.1 });
   const [experienceData, setExperienceData] = useState([]);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -302,7 +276,6 @@ export default function Experience() {
             item={item}
             scrollYProgress={smoothProgress}
             index={index}
-            isActive={isSectionInView && activeIndex === index}
           />
         ))}
 
