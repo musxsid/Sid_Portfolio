@@ -381,9 +381,9 @@ export const portfolioApi = {
       const ghRes = await fetch(`https://api.github.com/users/musxsid/repos?sort=pushed&per_page=100&_t=${Date.now()}`, {
         cache: "no-store",
         headers: {
-          Accept: "application/vnd.github.v3+json",
-          "Cache-Control": "no-cache, no-store, must-revalidate",
-          Pragma: "no-cache"
+          Accept: "application/vnd.github.v3+json"
+
+
         }
       });
       if (ghRes.ok) {
@@ -465,7 +465,7 @@ export const portfolioApi = {
     try {
       const apiKey = import.meta.env.VITE_GROQ_API_KEY || "";
       if (apiKey) {
-        const systemPrompt = `You are AURA, the official AI assistant for Siddharth Shakyawal (GitHub: @musxsid).
+        const systemPrompt = `You are Atlas, the portfolio assistant for Siddharth Shakyawal (GitHub: @musxsid).
 Your mission is to assist recruiters, engineers, founders, and visitors with 100% ACCURATE, FACTUAL, and UNHALLUCINATED technical and biographical information strictly grounded in Siddharth's portfolio application and official resume.
 
 ### CRITICAL GROUNDING & ACCURACY POLICY:
@@ -608,7 +608,7 @@ function buildLocalFallbackResponse(userQuery) {
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Introduction — Siddharth Shakyawal
 
 "Hello! I’m **Siddharth Shakyawal**, a **Software Engineer** specializing in **High-Concurrency Backend Architecture** and **Applied AI/LLM Orchestration**. I engineer production-grade distributed microservices, event-driven pipelines, and deterministic, hallucination-free AI workflows."
@@ -640,7 +640,7 @@ function buildLocalFallbackResponse(userQuery) {
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Why You Should Hire Siddharth Shakyawal
 
 Siddharth is a high-velocity **Software Engineer specializing in Backend Systems, Event-Driven Microservices, and Applied AI**. Here is the evidence-backed value proposition he brings to your engineering team:
@@ -676,7 +676,7 @@ Siddharth is a high-velocity **Software Engineer specializing in Backend Systems
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Core Strengths & Engineering Superpowers
 
 Siddharth's technical expertise spans distributed backend engineering, deterministic AI orchestration, and high-concurrency systems:
@@ -709,7 +709,7 @@ Siddharth's technical expertise spans distributed backend engineering, determini
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Areas of Growth & Constructive Self-Awareness
 
 Siddharth maintains a growth-oriented, transparent approach to professional development:
@@ -738,7 +738,7 @@ Siddharth maintains a growth-oriented, transparent approach to professional deve
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Handling Pressure, Critical Bugs & Complex Problem Solving
 
 Siddharth approaches high-pressure situations with methodical root-cause isolation and data-backed engineering. Key examples from production:
@@ -773,7 +773,7 @@ Siddharth approaches high-pressure situations with methodical root-cause isolati
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Target Roles, Availability & Relocation
 
 Here is Siddharth's current professional availability and role preferences:
@@ -810,7 +810,7 @@ Here is Siddharth's current professional availability and role preferences:
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### System Design & Architectural Principles
 
 Siddharth designs backend and AI systems around five core engineering tenets:
@@ -843,7 +843,7 @@ Siddharth designs backend and AI systems around five core engineering tenets:
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Applied AI, Structured RAG & LLM Orchestration
 
 Siddharth specializes in architecting **deterministic, zero-hallucination AI pipelines** designed for mission-critical enterprise workflows:
@@ -869,7 +869,7 @@ Siddharth specializes in architecting **deterministic, zero-hallucination AI pip
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Concurrency, Asynchronous Messaging & Event-Driven Architecture
 
 Siddharth designs systems where compute-heavy or I/O-intensive workloads never degrade client-facing API latencies:
@@ -895,7 +895,7 @@ Siddharth designs systems where compute-heavy or I/O-intensive workloads never d
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Relational Database Consistency, ACID Ledgers & Data Integrity
 
 Siddharth prioritizes transactional correctness and strict ACID guarantees over casual data handling:
@@ -923,7 +923,7 @@ Siddharth prioritizes transactional correctness and strict ACID guarantees over 
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Enterprise Security, Auth Protocols & Zero-Trust Architecture
 
 Siddharth implements defense-in-depth security standards across all layers of the stack:
@@ -948,7 +948,7 @@ Siddharth implements defense-in-depth security standards across all layers of th
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Full-Stack Agility & Modern React 19 Frontend
 
 While Siddharth's primary focus is backend architecture, he is an agile **Full-Stack Engineer** who builds production-ready interfaces:
@@ -974,7 +974,7 @@ While Siddharth's primary focus is backend architecture, he is an agile **Full-S
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Testing, Quality Assurance & Engineering Reliability
 
 Siddharth treats testing and verification as first-class architectural requirements:
@@ -1000,7 +1000,7 @@ Siddharth treats testing and verification as first-class architectural requireme
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### DevOps, Docker & Containerized Environment Parity
 
 Siddharth builds cloud-ready architectures with full local-to-production parity:
@@ -1024,7 +1024,7 @@ Siddharth builds cloud-ready architectures with full local-to-production parity:
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Engineering Passion, Motivation & Career Vision
 
 What drives Siddharth as an engineer:
@@ -1048,7 +1048,7 @@ What drives Siddharth as an engineer:
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Compensation & Salary Expectations
 
 - **Professional Stance:** Siddharth is open and flexible regarding compensation, seeking packages aligned with standard industry benchmarks for the specific role, level of responsibility, and work location.
@@ -1067,7 +1067,7 @@ What drives Siddharth as an engineer:
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Academic Background & Full-Time Working Readiness
 
 - **Degree:** Bachelor of Computer Applications (BCA, 2024–2027) at **Christ University, Lavasa, Pune**.
@@ -1088,7 +1088,7 @@ What drives Siddharth as an engineer:
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Culture Fit, Collaboration & Work Ethic
 
 Siddharth brings a strong engineering mindset, high autonomy, and collaborative ethos to technical teams:
@@ -1121,7 +1121,7 @@ Siddharth brings a strong engineering mindset, high autonomy, and collaborative 
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Contact & Professional Links
 
 You can connect directly with Siddharth through any of the verified channels below:
@@ -1144,7 +1144,7 @@ You can connect directly with Siddharth through any of the verified channels bel
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Location & Relocation Availability
 
 Siddharth Shakyawal is primarily based in **Kota, Rajasthan (324010), India**, and is currently pursuing his degree in **Lavasa, Pune (Maharashtra)** at Christ University.
@@ -1165,7 +1165,7 @@ Siddharth Shakyawal is primarily based in **Kota, Rajasthan (324010), India**, a
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Academic Background & Education
 
 - **Degree:** Bachelor of Computer Applications (BCA)
@@ -1186,7 +1186,7 @@ Siddharth Shakyawal is primarily based in **Kota, Rajasthan (324010), India**, a
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Production Work Experience
 
 Siddharth has completed two verified engineering internships:
@@ -1215,7 +1215,7 @@ Siddharth has completed two verified engineering internships:
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Siddharth's Technical Arsenal
 
 Grounded directly in his official resume and production systems:
@@ -1235,7 +1235,7 @@ Grounded directly in his official resume and production systems:
   if (lower.includes("resume") || lower.includes("cv") || lower.includes("pdf")) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Siddharth Shakyawal — Official Resume
 
 You can inspect or download Siddharth's authentic, up-to-date resume directly:
@@ -1253,7 +1253,7 @@ You can inspect or download Siddharth's authentic, up-to-date resume directly:
   if (lower.includes("simplyaudio") || lower.includes("audio") || lower.includes("music stream")) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### simplyAudio — Event-Driven Audio Microservices Platform
 
 A distributed, high-concurrency music streaming and cataloging platform engineered by Siddharth.
@@ -1271,7 +1271,7 @@ A distributed, high-concurrency music streaming and cataloging platform engineer
   if (lower.includes("omnistay") || lower.includes("hotel") || lower.includes("erp") || lower.includes("ledger")) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### OmniStay ERP — Hotel Management & Relational Ledger
 
 A full-stack enterprise hotel management and booking system built with **Java 17**, **Spring Boot**, **PostgreSQL**, and **React 19**.
@@ -1288,7 +1288,7 @@ A full-stack enterprise hotel management and booking system built with **Java 17
   if (lower.includes("supervisor") || lower.includes("feedback") || lower.includes("llama") || lower.includes("ollama")) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Supervisor Feedback Analyzer — Workplace Performance Analytics
 
 An end-to-end evaluation platform utilizing local LLM inference via **Ollama (Llama 3.2)**, **Spring AI**, **Spring Boot**, and **React 19**.
@@ -1304,7 +1304,7 @@ An end-to-end evaluation platform utilizing local LLM inference via **Ollama (Ll
   if (lower.includes("gibs") || lower.includes("git in bits") || lower.includes("devpulse")) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Git In Bits (GIBs) — Engineering Intelligence Platform
 
 Full-stack engineering intelligence platform engineered by Siddharth at Angel Bot AI.
@@ -1320,7 +1320,7 @@ Full-stack engineering intelligence platform engineered by Siddharth at Angel Bo
   if (lower.includes("docuvault") || lower.includes("document") || lower.includes("vector")) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### DocuVault — Secure Document Ingestion & Semantic Search Pipeline
 
 Enterprise document intelligence platform engineered with **Python**, **FastAPI**, and **Vector Embeddings**.
@@ -1335,7 +1335,7 @@ Enterprise document intelligence platform engineered with **Python**, **FastAPI*
   if (lower.includes("go auth") || lower.includes("go-auth") || lower.includes("argon2")) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Go Auth Microservice — Cloud-Native Low Latency Auth
 
 High-concurrency authentication engine engineered in **Go** with **PostgreSQL** and **Docker**.
@@ -1350,7 +1350,7 @@ High-concurrency authentication engine engineered in **Go** with **PostgreSQL** 
   if (lower.includes("jobhive") || lower.includes("dotnet") || lower.includes(".net") || lower.includes("c#")) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### JobHive — Online Recruitment Portal
 
 Full-stack recruitment portal built on **.NET Core (MVC)**, **C#**, **SQL Server**, and **Entity Framework Core**.
@@ -1365,13 +1365,13 @@ Full-stack recruitment portal built on **.NET Core (MVC)**, **C#**, **SQL Server
   if (lower.includes("sid portfolio") || (lower.includes("portfolio") && !lower.includes("other"))) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Sid Portfolio — Creative Engineering Platform
 
 Interactive developer portfolio built with **React 19**, **Tailwind CSS 4**, **Spring Boot 3**, and **PostgreSQL**.
 
 - Real-time GitHub repository and contribution sync directly into PostgreSQL.
-- Hardware-accelerated canvas shaders, interactive aerospace chronometer skills radar, and grounded AURA AI assistant.
+- Hardware-accelerated canvas shaders, interactive skills chronometer, and Atlas portfolio assistant.
 
 **Explore Repository:** [Sid Portfolio on GitHub](https://github.com/musxsid/Sid_Portfolio)`
     };
@@ -1381,7 +1381,7 @@ Interactive developer portfolio built with **React 19**, **Tailwind CSS 4**, **S
   if (lower.includes("project") || lower.includes("repos") || lower.includes("built") || lower.includes("github")) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### Verified Software Engineering Projects
 
 Siddharth has engineered **13 verified repositories** on GitHub across distributed backends, microservices, and applied AI:
@@ -1406,7 +1406,7 @@ Siddharth has engineered **13 verified repositories** on GitHub across distribut
   ) {
     return {
       success: true,
-      model: "AURA Grounded Knowledge Engine",
+      model: "Atlas Portfolio Knowledge Engine",
       response: `### About Siddharth Shakyawal
 
 Siddharth is a **Software Engineer** specializing in **Backend Systems** and **Applied AI/ML**, proficient in Python, Java (Spring Boot), Go, and React.
@@ -1424,7 +1424,7 @@ Siddharth is a **Software Engineer** specializing in **Backend Systems** and **A
   return {
     success: true,
     model: "AURA Grounded Knowledge Engine",
-    response: `### AURA — Siddharth's Portfolio Intelligence
+    response: `### Atlas — Siddharth's Portfolio Assistant
 
 I am trained on Siddharth Shakyawal's official resume, verified work experience, GitHub repositories, and system architecture.
 

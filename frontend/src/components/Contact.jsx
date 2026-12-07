@@ -1,7 +1,8 @@
 import { motion, useInView } from "framer-motion";
 import { useRef, useState } from "react";
-import { Send, User, Mail, MessageSquare, CheckCircle2, Loader2 } from "lucide-react";
+import { Send, User, Mail, MessageSquare, CheckCircle2, Loader2, Copy, Check } from "lucide-react";
 import ContactBackground from "./ContactBackground";
+import { Scroll3DPerspective, TiltSpotlightCard } from "./InteractivePrimitives";
 
 export default function Contact() {
   const sectionRef = useRef(null);
@@ -11,6 +12,17 @@ export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState("idle"); // 'idle' | 'success' | 'error'
   const [errorMessage, setErrorMessage] = useState("");
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText("siddharthshakya2004@gmail.com");
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      window.location.href = "mailto:siddharthshakya2004@gmail.com";
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -59,13 +71,17 @@ export default function Contact() {
     <section
       id="contact"
       ref={sectionRef}
-      className="py-24 sm:py-32 relative z-20 pb-44 overflow-hidden bg-gradient-to-b from-[#090d16] via-[#050508] to-black"
+      className="py-24 sm:py-32 relative z-20 pb-44 overflow-hidden bg-gradient-to-b from-[#0a0605] via-[#060404] to-[#040303]"
     >
       {/* Background Animation Canvas */}
       <ContactBackground />
 
       {/* Ambient Deep Space Radial Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70vw] h-[340px] bg-accent-warm/[0.06] blur-[180px] rounded-full pointer-events-none z-0" />
+      <div
+        aria-hidden="true"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[74vw] h-[420px] rounded-full pointer-events-none z-0"
+        style={{ background: "radial-gradient(ellipse at center, rgba(255,107,43,0.08) 0%, transparent 70%)" }}
+      />
 
       <div className="section-container max-w-4xl mx-auto px-4 sm:px-6 relative z-10">
 
@@ -85,14 +101,13 @@ export default function Contact() {
           </p>
         </motion.div>
 
-        {/* Sculpted, Compact Liquid-Glass Contact Card (No Distracting Hover Shine) */}
-        <motion.div
-          initial={{ opacity: 0, y: 35 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
-          className="perspective-container"
-        >
-          <div className="relative max-w-2xl sm:max-w-[580px] mx-auto rounded-3xl sm:rounded-[32px] bg-gradient-to-b from-white/[0.06] via-[#080811]/50 to-black/70 border border-white/[0.12] p-6 sm:p-9 md:p-10 backdrop-blur-3xl backdrop-saturate-[150%] shadow-[0_20px_60px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.12)] overflow-hidden transition-all duration-300">
+        {/* Sculpted Liquid-Glass Contact Card with Scroll 3D Depth & Hover Tilt */}
+        <Scroll3DPerspective tiltX={8} perspective={1350}>
+          <TiltSpotlightCard
+            maxTilt={2.5}
+            glowRadius={360}
+            className="relative max-w-2xl sm:max-w-[580px] mx-auto rounded-3xl sm:rounded-[32px] bg-gradient-to-b from-white/[0.06] via-[#0d0705]/60 to-black/75 border border-white/[0.12] p-6 sm:p-9 md:p-10 backdrop-blur-3xl backdrop-saturate-[150%] shadow-[0_20px_60px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.12)] overflow-hidden transition-all duration-300"
+          >
 
             {submitStatus === "success" ? (
               <motion.div
@@ -206,8 +221,34 @@ export default function Contact() {
                 </button>
               </form>
             )}
-          </div>
-        </motion.div>
+
+            {/* Direct Actions Bar */}
+            <div className="mt-6 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2 text-gray-400 font-mono">
+                <span className="w-2 h-2 rounded-full bg-accent-warm shadow-[0_0_8px_#ff6b2b]" />
+                <span>Pune, India • Open to Remote</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.12] border border-white/15 hover:border-accent-warm/50 text-gray-200 hover:text-white font-mono text-[0.72rem] transition-all cursor-pointer"
+              >
+                {copiedEmail ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="text-emerald-300">Copied Email!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5 text-accent-warm" />
+                    <span>siddharthshakya2004@gmail.com</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </TiltSpotlightCard>
+        </Scroll3DPerspective>
 
       </div>
     </section>

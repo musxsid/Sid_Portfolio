@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { observeElementVisibility } from "../hooks/useInViewport";
 
 /**
  * ContactBackground: Ethereal Beacon Telemetry & Orbital Signal Rings
@@ -17,7 +18,8 @@ export default function ContactBackground() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let animationFrameId;
+    let animationFrameId = null;
+    let isRunning = false;
     let width = 0;
     let height = 0;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -102,7 +104,7 @@ export default function ContactBackground() {
       {
         relX: 0.82,
         relY: 0.45,
-        baseColor: "rgba(59, 130, 246,",
+        baseColor: "rgba(245, 158, 11,",
         pulseInterval: 180,
         pulses: [],
         satelliteAngle: Math.PI,
@@ -131,10 +133,10 @@ export default function ContactBackground() {
         radius: Math.random() * 1.5 + 0.8,
         color:
           i % 3 === 0
-            ? "rgba(255, 122, 69, 0.6)"
+            ? "rgba(255, 107, 43, 0.65)"
             : i % 3 === 1
               ? "rgba(255, 255, 255, 0.55)"
-              : "rgba(96, 165, 250, 0.5)",
+              : "rgba(245, 158, 11, 0.5)",
         phase: Math.random() * Math.PI * 2,
       });
     }
@@ -302,16 +304,28 @@ export default function ContactBackground() {
         ctx.fill();
       }
 
-      animationFrameId = requestAnimationFrame(render);
+      if (isRunning) {
+        animationFrameId = requestAnimationFrame(render);
+      }
     };
 
-    animationFrameId = requestAnimationFrame(render);
+    const stopObserving = observeElementVisibility(canvas, (visible) => {
+      if (visible && !isRunning) {
+        isRunning = true;
+        animationFrameId = requestAnimationFrame(render);
+      } else if (!visible && isRunning) {
+        isRunning = false;
+        if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      }
+    });
 
     return () => {
+      stopObserving();
+      isRunning = false;
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", handleMouseMove);
       document.removeEventListener("mouseleave", handleMouseLeave);
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
   }, []);
 

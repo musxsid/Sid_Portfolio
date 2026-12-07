@@ -4,16 +4,13 @@ import {
   X,
   Send,
   User,
-  Sparkles,
+  Terminal,
   ExternalLink,
   RotateCcw,
   Maximize2,
   Minimize2,
-  ShieldCheck,
-  BookmarkCheck,
   FileText,
   Mail,
-  CheckCircle2,
   Lock,
   MapPin,
   GraduationCap,
@@ -26,8 +23,8 @@ import {
 } from 'lucide-react';
 import { portfolioApi, API_BASE_URL } from '../services/api';
 
-// Ultra-Premium Proprietary AI Identity: Celestial Quantum Nexus & Neural Spark
-const AuraLogo = ({ className = "", size = 24 }) => (
+// Sculpted Geometric Compass-Lattice Emblem for Atlas Assistant
+const AtlasLogo = ({ className = "", size = 24 }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     width={size}
@@ -37,76 +34,27 @@ const AuraLogo = ({ className = "", size = 24 }) => (
     className={className}
   >
     <defs>
-      <linearGradient id="auraNexusGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <linearGradient id="atlasGrad" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stopColor="#ffffff" />
-        <stop offset="22%" stopColor="#ffd4b8" />
-        <stop offset="58%" stopColor="#ff7a45" />
-        <stop offset="100%" stopColor="#ea580c" />
+        <stop offset="40%" stopColor="#ffd4b8" />
+        <stop offset="100%" stopColor="#ff6b2b" />
       </linearGradient>
-      <linearGradient id="auraOrbitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#ff9f68" stopOpacity="0.9" />
-        <stop offset="50%" stopColor="#ea580c" stopOpacity="0.3" />
-        <stop offset="100%" stopColor="#ff7a45" stopOpacity="0.85" />
-      </linearGradient>
-      <radialGradient id="auraCoreGleam" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stopColor="#ffffff" />
-        <stop offset="35%" stopColor="#ffe6d5" />
-        <stop offset="70%" stopColor="#ff6b35" />
-        <stop offset="100%" stopColor="#c2410c" />
-      </radialGradient>
-      <filter id="auraGlowFilter" x="-20%" y="-20%" width="140%" height="140%">
-        <feGaussianBlur stdDeviation="0.8" result="blur" />
-        <feComposite in="SourceGraphic" in2="blur" operator="over" />
-      </filter>
     </defs>
-
-    {/* Dual Quantum Orbit Synchrotron Rings */}
-    <ellipse
+    <circle
       cx="16"
       cy="16"
-      rx="12.5"
-      ry="5.2"
-      transform="rotate(-30 16 16)"
-      stroke="url(#auraOrbitGrad)"
-      strokeWidth="1.2"
-      strokeDasharray="2.5 3"
-      opacity="0.85"
+      r="11.5"
+      stroke="url(#atlasGrad)"
+      strokeWidth="1.5"
+      strokeOpacity="0.65"
     />
-    <ellipse
-      cx="16"
-      cy="16"
-      rx="12.5"
-      ry="5.2"
-      transform="rotate(30 16 16)"
-      stroke="url(#auraOrbitGrad)"
-      strokeWidth="1.2"
-      strokeDasharray="2.5 3"
-      opacity="0.85"
-    />
-
-    {/* Orbital Photonic Nodes */}
-    <circle cx="5.2" cy="12" r="1.1" fill="#ffffff" opacity="0.95" />
-    <circle cx="26.8" cy="20" r="1.1" fill="#ffb088" opacity="0.95" />
-    <circle cx="26.8" cy="12" r="1.1" fill="#ffffff" opacity="0.95" />
-    <circle cx="5.2" cy="20" r="1.1" fill="#ffb088" opacity="0.95" />
-
-    {/* Primary 4-Point Celestial AI Spark */}
     <path
-      d="M16 2.5C16 9.8 9.8 16 2.5 16C9.8 16 16 22.2 16 29.5C16 22.2 22.2 16 29.5 16C22.2 16 16 9.8 16 2.5Z"
-      fill="url(#auraNexusGrad)"
-      filter="url(#auraGlowFilter)"
+      d="M16 4.5L19.6 12.4L27.5 16L19.6 19.6L16 27.5L12.4 19.6L4.5 16L12.4 12.4L16 4.5Z"
+      fill="url(#atlasGrad)"
+      fillOpacity="0.92"
     />
-
-    {/* Secondary Inner Precision Refraction Spark */}
-    <path
-      d="M16 7.5C16 12.2 12.2 16 7.5 16C12.2 16 16 19.8 16 24.5C16 19.8 19.8 16 24.5 16C19.8 16 16 12.2 16 7.5Z"
-      fill="#ffffff"
-      opacity="0.6"
-    />
-
-    {/* Radiant Central Singularity Core */}
-    <circle cx="16" cy="16" r="3.4" fill="url(#auraCoreGleam)" />
-    <circle cx="16" cy="16" r="1.3" fill="#ffffff" />
+    <circle cx="16" cy="16" r="2.6" fill="#0b0605" />
+    <circle cx="16" cy="16" r="1.2" fill="#ffffff" />
   </svg>
 );
 
@@ -561,7 +509,7 @@ function FormattedChatMessage({ text }) {
                 className="group flex items-start gap-2.5 my-1.5 p-2 rounded-xl bg-white/[0.02] hover:bg-white/[0.045] border border-white/5 hover:border-accent-warm/25 transition-all duration-200"
               >
                 {icon ? (
-                  <div className="w-6 h-6 rounded-lg bg-accent-warm/10 border border-accent-warm/25 flex items-center justify-center shrink-0 mt-0.5 text-accent-warm shadow-[0_0_8px_rgba(255,122,69,0.15)] group-hover:scale-105 transition-transform">
+                  <div className="w-6 h-6 rounded-lg bg-white/[0.05] border border-white/12 flex items-center justify-center shrink-0 mt-0.5 text-accent-warm group-hover:scale-105 transition-transform">
                     {icon}
                   </div>
                 ) : (
@@ -592,7 +540,7 @@ function FormattedChatMessage({ text }) {
         if (block.type === 'number') {
           return (
             <div key={idx} className="flex items-start gap-2.5 my-1.5 leading-relaxed text-gray-200">
-              <span className="w-5 h-5 rounded-full bg-accent-warm/15 text-accent-warm font-mono text-[0.7rem] font-bold flex items-center justify-center shrink-0 mt-0.5 border border-accent-warm/30 shadow-[0_0_8px_rgba(255,122,69,0.2)]">
+              <span className="w-5 h-5 rounded-full bg-white/[0.06] text-accent-warm font-mono text-[0.7rem] font-bold flex items-center justify-center shrink-0 mt-0.5 border border-white/12">
                 {block.num}
               </span>
               <div className="flex-1 text-xs sm:text-[0.84rem]">{parseInlineFormatting(block.text)}</div>
@@ -614,54 +562,61 @@ function FormattedChatMessage({ text }) {
   );
 }
 
+const QUICK_PROMPTS = [
+  "Tech stack overview",
+  "Tell me about OmniStay ERP",
+  "Internship experience",
+  "How to contact Siddharth",
+];
+
 const INITIAL_MESSAGES = [
   {
     type: 'bot',
-    text: "Hello! I am **AURA**, Siddharth's AI assistant. Ask me anything about his technical stack, engineering decisions, or career background!"
+    text: "Hi! I'm **Atlas**, Siddharth's portfolio guide. Ask about his architecture work, projects, experience, or download his resume anytime."
   }
 ];
 
 // Dynamic section background alignment with liquid-glass translucency matching Newsletter and Contact
 const SECTION_THEMES = {
   hero: {
-    bgGlass: "bg-gradient-to-b from-white/[0.06] via-[#050508]/50 to-black/70",
+    bgGlass: "bg-gradient-to-b from-white/[0.06] via-[#090505]/55 to-black/75",
     headerBg: "bg-white/[0.02]",
-    inputBg: "bg-[#040407]/45",
+    inputBg: "bg-[#060404]/45",
   },
   about: {
-    bgGlass: "bg-gradient-to-b from-white/[0.06] via-[#080811]/50 to-black/70",
+    bgGlass: "bg-gradient-to-b from-white/[0.06] via-[#0d0705]/55 to-black/75",
     headerBg: "bg-white/[0.02]",
-    inputBg: "bg-[#06060e]/45",
+    inputBg: "bg-[#0a0504]/45",
   },
   experience: {
-    bgGlass: "bg-gradient-to-b from-white/[0.06] via-[#0f0f15]/50 to-black/70",
+    bgGlass: "bg-gradient-to-b from-white/[0.06] via-[#100806]/55 to-black/75",
     headerBg: "bg-white/[0.02]",
-    inputBg: "bg-[#0a0a12]/45",
+    inputBg: "bg-[#0c0605]/45",
   },
   projects: {
-    bgGlass: "bg-gradient-to-b from-white/[0.06] via-[#080b13]/50 to-black/70",
+    bgGlass: "bg-gradient-to-b from-white/[0.06] via-[#090505]/55 to-black/75",
     headerBg: "bg-white/[0.02]",
-    inputBg: "bg-[#060810]/45",
+    inputBg: "bg-[#070404]/45",
   },
   github: {
-    bgGlass: "bg-gradient-to-b from-white/[0.06] via-[#080b13]/50 to-black/70",
+    bgGlass: "bg-gradient-to-b from-white/[0.06] via-[#090505]/55 to-black/75",
     headerBg: "bg-white/[0.02]",
-    inputBg: "bg-[#060810]/45",
+    inputBg: "bg-[#070404]/45",
   },
   skills: {
-    bgGlass: "bg-gradient-to-b from-white/[0.06] via-[#080b13]/50 to-black/70",
+    bgGlass: "bg-gradient-to-b from-white/[0.06] via-[#090505]/55 to-black/75",
     headerBg: "bg-white/[0.02]",
-    inputBg: "bg-[#060810]/45",
+    inputBg: "bg-[#070404]/45",
   },
   newsletter: {
-    bgGlass: "bg-gradient-to-b from-white/[0.06] via-[#090d16]/45 to-black/70",
+    bgGlass: "bg-gradient-to-b from-white/[0.06] via-[#0b0605]/50 to-black/75",
     headerBg: "bg-white/[0.02]",
-    inputBg: "bg-[#070a13]/45",
+    inputBg: "bg-[#090504]/45",
   },
   contact: {
-    bgGlass: "bg-gradient-to-b from-white/[0.06] via-[#050508]/50 to-black/70",
+    bgGlass: "bg-gradient-to-b from-white/[0.06] via-[#060404]/55 to-black/75",
     headerBg: "bg-white/[0.02]",
-    inputBg: "bg-[#040407]/45",
+    inputBg: "bg-[#050303]/45",
   }
 };
 
@@ -674,6 +629,16 @@ export default function Chatbot() {
   const [currentSection, setCurrentSection] = useState("hero");
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+
+  useEffect(() => {
+    const handleOpen = () => setIsOpen(true);
+    window.addEventListener("open-atlas-chat", handleOpen);
+    window.addEventListener("open-aura-chat", handleOpen);
+    return () => {
+      window.removeEventListener("open-atlas-chat", handleOpen);
+      window.removeEventListener("open-aura-chat", handleOpen);
+    };
+  }, []);
 
   // Dynamic active section listener for adaptive frosted glass theme
   useEffect(() => {
@@ -778,75 +743,61 @@ export default function Chatbot() {
 
   return (
     <div className="chatbot-container">
-      {/* Floating Action Button: Geometric Circular AI Orb */}
+      {/* Sleek Smoked Liquid-Glass Launcher Pill / Orb (z-[90] clears Navbar z-50 while yielding cleanly to fullscreen dialogs z-[120]) */}
       <motion.button
-        className={`fixed bottom-6 right-6 w-14 h-14 sm:w-[58px] sm:h-[58px] rounded-full z-[10000] flex items-center justify-center text-white backdrop-blur-2xl border border-white/25 ring-1 ring-accent-warm/40 transition-all duration-300 cursor-pointer shadow-[0_0_35px_rgba(234,88,12,0.6),0_12px_28px_rgba(0,0,0,0.65)] ${isOpen ? 'scale-0 opacity-0 pointer-events-none' : 'scale-100 opacity-100'
+        className={`group fixed bottom-4 right-4 sm:bottom-6 sm:right-6 h-13 w-13 sm:w-auto sm:px-4.5 rounded-full z-[90] flex items-center justify-center gap-2.5 text-white backdrop-blur-2xl border border-white/20 hover:border-accent-warm/65 bg-[#110907]/80 transition-all duration-300 cursor-pointer shadow-[0_14px_38px_rgba(0,0,0,0.72),inset_0_1px_1px_rgba(255,255,255,0.22)] ${isOpen ? 'scale-0 opacity-0 pointer-events-none' : 'scale-100 opacity-100'
           }`}
-        style={{
-          background: 'linear-gradient(135deg, rgba(255, 122, 69, 0.96) 0%, rgba(234, 88, 12, 0.96) 55%, rgba(194, 65, 12, 0.96) 100%)'
-        }}
-        whileHover={{ scale: 1.1, rotate: 6, y: -2 }}
-        whileTap={{ scale: 0.92 }}
+        whileHover={{ scale: 1.05, y: -2 }}
+        whileTap={{ scale: 0.94 }}
         onClick={() => setIsOpen(true)}
-        aria-label="Open AURA AI Assistant"
+        aria-label="Open Atlas Assistant"
       >
-        {/* Subtle Inner Optical Rim Flare */}
-        <div className="absolute inset-0 rounded-full bg-gradient-to-t from-transparent via-white/10 to-white/35 pointer-events-none" />
-
-        <div className="relative flex items-center justify-center">
-          <AuraLogo size={28} className="text-white drop-shadow-[0_0_12px_rgba(255,255,255,0.85)]" />
-          {/* Luminous Online Status Ping */}
-          <span className="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#06080f] shadow-[0_0_10px_#10b981]" />
-          <span className="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-emerald-400 animate-ping opacity-75" />
+        <div className="relative flex items-center justify-center shrink-0">
+          <AtlasLogo size={22} className="drop-shadow-[0_0_10px_rgba(255,107,43,0.45)]" />
+          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 border border-[#0b0605]" />
         </div>
+        <span className="hidden sm:inline font-display text-xs font-bold tracking-wide text-gray-100 group-hover:text-white pr-0.5">
+          Ask Atlas
+        </span>
       </motion.button>
 
-      {/* Sculpted Architectural AURA Chatbot Modal Window: Liquid-Glass Frosted */}
+      {/* Sculpted iOS Liquid-Glass Atlas Modal Window */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 35, scale: 0.95, transformOrigin: "bottom right" }}
+            initial={{ opacity: 0, y: 28, scale: 0.96, transformOrigin: "bottom right" }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 35, scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 350, damping: 30 }}
-            className={`fixed bottom-4 sm:bottom-6 right-3 sm:right-6 ${theme.bgGlass} backdrop-blur-3xl backdrop-saturate-[150%] border border-white/[0.12] rounded-[28px] sm:rounded-[32px] rounded-br-[12px] sm:rounded-br-[16px] shadow-[0_20px_60px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.12)] z-[10000] flex flex-col overflow-hidden transition-all duration-500 ${isExpanded
-                ? "w-[94vw] sm:w-[580px] md:w-[620px] h-[630px] sm:h-[650px] max-h-[88vh]"
-                : "w-[92vw] sm:w-[395px] md:w-[415px] h-[520px] sm:h-[545px] max-h-[82vh]"
+            exit={{ opacity: 0, y: 24, scale: 0.96 }}
+            transition={{ type: "spring", stiffness: 360, damping: 28 }}
+            className={`fixed bottom-3 sm:bottom-6 right-3 sm:right-6 ${theme.bgGlass} backdrop-blur-3xl backdrop-saturate-[165%] border border-white/[0.14] rounded-[28px] shadow-[0_24px_75px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.16)] z-[100] flex flex-col overflow-hidden transition-all duration-500 ${isExpanded
+                ? "w-[calc(100vw-1.5rem)] sm:w-[580px] md:w-[620px] h-[630px] sm:h-[650px] max-h-[86dvh]"
+                : "w-[calc(100vw-1.5rem)] sm:w-[395px] md:w-[415px] h-[530px] sm:h-[560px] max-h-[82dvh]"
               }`}
           >
             {/* Subtle Top Optical Flare Line */}
-            <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-accent-warm/50 to-transparent pointer-events-none z-20" />
+            <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-accent-warm/55 to-transparent pointer-events-none z-20" />
 
-            {/* Sleek Executive AURA Header */}
-            <div className={`flex items-center justify-between px-4 py-3 sm:px-4.5 sm:py-3.5 border-b border-white/[0.08] ${theme.headerBg} backdrop-blur-md relative z-10 transition-colors duration-500`}>
-              <div className="flex items-center gap-2.5">
-                <div className="relative flex items-center justify-center">
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent-warm/25 via-accent-warm/10 to-transparent border border-accent-warm/40 flex items-center justify-center text-accent-warm shadow-[0_0_18px_rgba(255,122,69,0.35)]">
-                    <AuraLogo size={22} />
-                  </div>
-                  <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[#06080f] shadow-[0_0_8px_#10b981]" />
+            {/* Clean Executive Atlas Header */}
+            <div className={`flex items-center justify-between px-4 py-3.5 border-b border-white/[0.08] ${theme.headerBg} backdrop-blur-md relative z-10`}>
+              <div className="flex items-center gap-3">
+                <div className="relative w-9 h-9 rounded-2xl bg-white/[0.06] border border-white/15 flex items-center justify-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)]">
+                  <AtlasLogo size={20} />
+                  <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#0d0806]" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="text-sm sm:text-base font-black text-white tracking-tight font-display">
-                      AURA
-                    </h3>
-                    <span className="px-1.5 py-0.5 rounded-full text-[0.58rem] font-bold font-mono tracking-wider uppercase bg-accent-warm/15 text-accent-warm border border-accent-warm/30 shadow-[0_0_8px_rgba(255,122,69,0.2)]">
-                      AI
-                    </span>
-                  </div>
-                  <p className="text-[0.68rem] text-gray-400 font-sans flex items-center gap-1 mt-0.5">
-                    <span>Portfolio AI</span>
-                    <span className="text-gray-600">•</span>
-                    <span className="text-emerald-400 font-medium">Online</span>
+                  <h3 className="text-sm sm:text-[0.98rem] font-black text-white tracking-tight font-display leading-none">
+                    Atlas<span className="text-accent-warm">.</span>
+                  </h3>
+                  <p className="text-[0.68rem] text-gray-400 font-sans mt-1">
+                    Engineering &amp; Portfolio Guide
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => setIsExpanded(!isExpanded)}
-                  className="hidden sm:flex w-7 h-7 rounded-full items-center justify-center bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-gray-300 hover:text-white transition-all cursor-pointer shadow-sm active:scale-95"
+                  className="hidden sm:flex w-7.5 h-7.5 rounded-full items-center justify-center bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-gray-300 hover:text-white transition-all cursor-pointer active:scale-95"
                   title={isExpanded ? "Standard view" : "Expand view"}
                   aria-label="Toggle size"
                 >
@@ -854,7 +805,7 @@ export default function Chatbot() {
                 </button>
                 <button
                   onClick={handleReset}
-                  className="w-7 h-7 rounded-full flex items-center justify-center bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-gray-300 hover:text-white transition-all cursor-pointer shadow-sm active:scale-95"
+                  className="w-7.5 h-7.5 rounded-full flex items-center justify-center bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-gray-300 hover:text-white transition-all cursor-pointer active:scale-95"
                   title="Reset conversation"
                   aria-label="Reset conversation"
                 >
@@ -862,7 +813,7 @@ export default function Chatbot() {
                 </button>
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="w-7 h-7 rounded-full flex items-center justify-center bg-white/[0.04] hover:bg-red-500/20 hover:border-red-500/40 border border-white/10 text-gray-300 hover:text-red-300 transition-all cursor-pointer shadow-sm active:scale-95"
+                  className="w-7.5 h-7.5 rounded-full flex items-center justify-center bg-white/[0.05] hover:bg-white/[0.14] border border-white/10 text-gray-300 hover:text-accent-warm transition-all cursor-pointer active:scale-95"
                   aria-label="Close chat"
                 >
                   <X size={14} />
@@ -870,7 +821,7 @@ export default function Chatbot() {
               </div>
             </div>
 
-            {/* Liquid-Glass Frosted Messages Area */}
+            {/* Liquid-Glass Messages Area */}
             <div data-lenis-prevent className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3.5 custom-scrollbar bg-transparent z-10">
               {messages.map((msg, idx) => (
                 <motion.div
@@ -881,18 +832,16 @@ export default function Chatbot() {
                   className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   <div className={`flex items-end gap-2 max-w-[94%] sm:max-w-[88%] ${msg.type === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
-                    {/* Avatar */}
-                    <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mb-1 transition-all ${msg.type === 'user'
-                        ? 'bg-gradient-to-br from-accent-warm to-[#ea580c] text-white shadow-[0_0_10px_rgba(255,122,69,0.4)]'
-                        : 'bg-accent-warm/15 text-accent-warm border border-accent-warm/35 shadow-[0_0_12px_rgba(255,122,69,0.25)]'
+                    <div className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 mb-1 transition-all ${msg.type === 'user'
+                        ? 'bg-gradient-to-br from-accent-warm to-[#ea580c] text-white shadow-[0_0_10px_rgba(255,122,69,0.35)]'
+                        : 'bg-white/[0.06] border border-white/15'
                       }`}>
-                      {msg.type === 'user' ? <User size={14} /> : <AuraLogo size={16} />}
+                      {msg.type === 'user' ? <User size={14} /> : <AtlasLogo size={15} />}
                     </div>
 
-                    {/* Message Bubble Card */}
                     <div className={`text-xs sm:text-[0.82rem] ${msg.type === 'user'
-                        ? 'bg-gradient-to-r from-[#ff7a45] via-[#ea580c] to-[#d9480f] text-white font-medium rounded-2xl rounded-tr-xs shadow-[0_4px_20px_rgba(255,122,69,0.35)] px-3.5 py-2.5'
-                        : 'bg-white/[0.045] hover:bg-white/[0.06] text-gray-200 rounded-2xl rounded-tl-xs border border-white/[0.08] shadow-sm backdrop-blur-md p-3.5 sm:p-4 transition-all leading-relaxed'
+                        ? 'bg-gradient-to-br from-[#ff7a45] to-[#d9480f] text-white font-medium rounded-2xl rounded-br-sm shadow-[0_6px_22px_rgba(255,107,43,0.28)] px-3.5 py-2.5'
+                        : 'bg-white/[0.045] hover:bg-white/[0.06] text-gray-200 rounded-2xl rounded-bl-sm border border-white/[0.09] shadow-sm backdrop-blur-md p-3.5 sm:p-4 transition-all leading-relaxed'
                       }`}>
                       {msg.type === 'user' ? (
                         <span className="leading-relaxed">{msg.text}</span>
@@ -904,6 +853,22 @@ export default function Chatbot() {
                 </motion.div>
               ))}
 
+              {/* Starter Quick Prompts when chat is fresh */}
+              {messages.length === 1 && !isTyping && (
+                <div className="pt-2 flex flex-wrap gap-1.5 pl-9">
+                  {QUICK_PROMPTS.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => handleSend(q)}
+                      className="px-3 py-1.5 rounded-full bg-white/[0.045] hover:bg-white/[0.12] border border-white/12 hover:border-white/30 text-[0.7rem] font-medium text-gray-300 hover:text-white transition-all cursor-pointer"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {isTyping && (
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
@@ -911,16 +876,16 @@ export default function Chatbot() {
                   className="flex justify-start"
                 >
                   <div className="flex items-end gap-2 max-w-[85%]">
-                    <div className="w-7 h-7 rounded-lg bg-accent-warm/15 flex items-center justify-center shrink-0 mb-1 border border-accent-warm/35 shadow-[0_0_12px_rgba(255,122,69,0.2)]">
-                      <AuraLogo size={16} />
+                    <div className="w-7 h-7 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center shrink-0 mb-1">
+                      <AtlasLogo size={15} />
                     </div>
-                    <div className="p-3 rounded-2xl rounded-tl-xs bg-white/[0.04] border border-white/[0.08] flex items-center gap-2 shadow-sm backdrop-blur-md">
-                      <div className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 bg-accent-warm rounded-full animate-bounce shadow-[0_0_6px_#ff7a45]" />
-                        <span className="w-1.5 h-1.5 bg-accent-warm rounded-full animate-bounce shadow-[0_0_6px_#ff7a45]" style={{ animationDelay: '0.2s' }} />
-                        <span className="w-1.5 h-1.5 bg-accent-warm rounded-full animate-bounce shadow-[0_0_6px_#ff7a45]" style={{ animationDelay: '0.4s' }} />
+                    <div className="px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-white/[0.045] border border-white/[0.09] flex items-center gap-2 backdrop-blur-md">
+                      <div className="flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 bg-accent-warm rounded-full animate-bounce" />
+                        <span className="w-1.5 h-1.5 bg-accent-warm rounded-full animate-bounce" style={{ animationDelay: '0.18s' }} />
+                        <span className="w-1.5 h-1.5 bg-accent-warm rounded-full animate-bounce" style={{ animationDelay: '0.36s' }} />
                       </div>
-                      <span className="text-[0.7rem] text-gray-300 font-sans font-medium">AURA is synthesizing...</span>
+                      <span className="text-[0.7rem] text-gray-300 font-sans font-medium">Atlas is thinking...</span>
                     </div>
                   </div>
                 </motion.div>
@@ -928,11 +893,11 @@ export default function Chatbot() {
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Input Bar: Liquid-Glass Frosted */}
+            {/* Composer Pill: Liquid-Glass Frosted */}
             <div className={`p-3 sm:p-3.5 ${theme.inputBg} border-t border-white/[0.08] backdrop-blur-2xl z-10 transition-colors duration-500`}>
               <div className="flex items-center gap-2 relative">
                 <div className="relative flex-1">
-                  <Sparkles className="w-3.5 h-3.5 text-accent-warm/60 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Terminal className="w-3.5 h-3.5 text-accent-warm/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     ref={inputRef}
                     type="text"
@@ -943,15 +908,15 @@ export default function Chatbot() {
                         handleSend(input);
                       }
                     }}
-                    placeholder="Ask about tech stack, projects, resume..."
+                    placeholder="Ask Atlas about stack, projects, resume..."
                     disabled={isTyping}
-                    className="w-full bg-white/[0.035] border border-white/10 focus:border-accent-warm/50 focus:bg-white/[0.06] rounded-full pl-9 pr-3.5 py-2.5 text-xs sm:text-[0.82rem] text-white placeholder-gray-500 focus:outline-none transition-all duration-200 disabled:opacity-50 shadow-inner font-sans"
+                    className="w-full bg-white/[0.05] border border-white/12 focus:border-accent-warm/55 focus:bg-white/[0.07] rounded-2xl pl-9 pr-3.5 py-2.5 text-xs sm:text-[0.82rem] text-white placeholder-gray-500 focus:outline-none transition-all duration-200 disabled:opacity-50 font-sans"
                   />
                 </div>
                 <button
                   onClick={() => handleSend(input)}
                   disabled={isTyping || !input.trim()}
-                  className="w-9 h-9 rounded-full flex items-center justify-center bg-accent-warm hover:bg-[#ea580c] text-white shadow-sm active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer shrink-0"
+                  className="w-9 h-9 rounded-2xl flex items-center justify-center bg-accent-warm hover:bg-[#ea580c] text-white shadow-[0_4px_16px_rgba(255,107,43,0.35)] active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer shrink-0"
                   aria-label="Send message"
                 >
                   <Send size={14} />

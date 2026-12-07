@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { motion, useInView, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, useInView, useScroll, useSpring, useTransform } from "framer-motion";
 import {
   Cpu,
   Server,
@@ -11,6 +11,8 @@ import {
   CheckCircle2
 } from "lucide-react";
 import AboutLiquidBackground from "./AboutLiquidBackground";
+import { TiltSpotlightCard, CountUpNumber } from "./InteractivePrimitives";
+import CollaborativeCursorReveal from "./CollaborativeCursorReveal";
 import { portfolioApi } from "../services/api";
 
 function GitHubIcon({ className = "w-4 h-4" }) {
@@ -76,8 +78,8 @@ function DynamicTypingHeadline() {
   const chars = Array.from(currentText);
 
   return (
-    <div className="flex items-center min-h-[55px] sm:min-h-[75px] lg:min-h-[85px] mb-8 overflow-visible">
-      <h2 className="font-display text-3xl sm:text-5xl lg:text-[3.6rem] xl:text-[4rem] font-black tracking-tight whitespace-nowrap flex items-center">
+    <div className="flex items-center min-h-[44px] sm:min-h-[75px] lg:min-h-[85px] mb-6 sm:mb-8 overflow-visible">
+      <h2 className="font-display text-[1.65rem] sm:text-5xl lg:text-[3.5rem] xl:text-[4rem] font-black tracking-tight whitespace-nowrap flex items-center">
         {chars.map((char, idx) => {
           const isLatest = idx === chars.length - 1 && !isDeleting && !isCompletedWord;
           const letterColor = isCompletedWord ? "#ff7a45" : isLatest ? "#ffffff" : "#ff7a45";
@@ -95,187 +97,10 @@ function DynamicTypingHeadline() {
         <motion.span
           animate={{ opacity: [1, 0, 1] }}
           transition={{ duration: 0.8, repeat: Infinity, ease: "linear" }}
-          className="inline-block w-1.5 sm:w-2 h-7 sm:h-11 bg-accent-warm ml-2 rounded-full shadow-[0_0_14px_#ff7a45]"
+          className="inline-block w-1.5 sm:w-2 h-6 sm:h-11 bg-accent-warm ml-1.5 sm:ml-2 rounded-full shadow-[0_0_14px_#ff7a45]"
         />
       </h2>
     </div>
-  );
-}
-
-function InteractiveCyberPortrait({ isInView }) {
-  const containerRef = useRef(null);
-  const [isHovered, setIsHovered] = useState(false);
-  const [glarePos, setGlarePos] = useState({ x: 50, y: 50 });
-
-  // Mouse coordinate values normalized [0, 1]
-  const mouseX = useMotionValue(0.5);
-  const mouseY = useMotionValue(0.5);
-
-  // Smooth springs for 3D tilt
-  const springConfig = { damping: 22, stiffness: 190, mass: 0.6 };
-  const rotateX = useSpring(useTransform(mouseY, [0, 1], [9, -9]), springConfig);
-  const rotateY = useSpring(useTransform(mouseX, [0, 1], [-9, 9]), springConfig);
-
-  // Subtle opposite parallax translation for inner portrait photo
-  const photoX = useSpring(useTransform(mouseX, [0, 1], [5, -5]), springConfig);
-  const photoY = useSpring(useTransform(mouseY, [0, 1], [5, -5]), springConfig);
-
-  const handleMouseMove = (e) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    mouseX.set(x);
-    mouseY.set(y);
-    setGlarePos({ x: Math.round(x * 100), y: Math.round(y * 100) });
-  };
-
-  const handleMouseEnter = () => {
-    setIsHovered(true);
-  };
-
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-    mouseX.set(0.5);
-    mouseY.set(0.5);
-    setGlarePos({ x: 50, y: 50 });
-  };
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={isInView ? { opacity: 1, scale: 1 } : {}}
-      transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-      className="lg:col-span-5 flex justify-center items-center relative select-none"
-      style={{ perspective: 1000 }}
-    >
-      {/* Ambient Floating Bracket Top-Left */}
-      <motion.div
-        animate={{ y: [-5, 6, -5], rotate: [-3, 3, -3] }}
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -top-6 left-4 sm:left-8 text-accent-warm/40 group-hover:text-accent-warm/80 font-mono text-4xl sm:text-5xl font-light select-none pointer-events-none transition-colors"
-      >
-        &lt;
-      </motion.div>
-
-      {/* Ambient Floating Bracket Bottom-Right */}
-      <motion.div
-        animate={{ y: [6, -5, 6], rotate: [3, -3, 3] }}
-        transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -bottom-6 right-4 sm:right-8 text-accent-warm/40 group-hover:text-accent-warm/80 font-mono text-4xl sm:text-5xl font-light select-none pointer-events-none transition-colors"
-      >
-        &gt;
-      </motion.div>
-
-      {/* Interactive 3D Card Container */}
-      <motion.div
-        ref={containerRef}
-        onMouseMove={handleMouseMove}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        style={{
-          rotateX,
-          rotateY,
-          transformStyle: "preserve-3d",
-        }}
-        whileHover={{ scale: 1.025 }}
-        transition={{ type: "spring", stiffness: 240, damping: 20 }}
-        className="relative w-[300px] sm:w-[380px] h-[300px] sm:h-[380px] flex items-center justify-center group cursor-pointer"
-      >
-        {/* Layer 1: Autonomous Atmospheric Breathing Aura (Pulsing live, blooms on hover) */}
-        <motion.div
-          animate={{
-            scale: isHovered ? 1.15 : [1, 1.08, 1],
-            opacity: isHovered ? 0.65 : [0.35, 0.55, 0.35],
-          }}
-          transition={{
-            duration: isHovered ? 0.3 : 4.5,
-            repeat: isHovered ? 0 : Infinity,
-            ease: "easeInOut",
-          }}
-          className="absolute inset-[-24px] rounded-full bg-gradient-to-tr from-accent-warm/30 via-orange-500/20 to-transparent blur-[60px] pointer-events-none"
-        />
-
-        {/* Layer 2: Precision Outer Track Ring with Subtle High-Tech Bezel */}
-        <div className="absolute inset-[-12px] rounded-full border border-white/10 group-hover:border-accent-warm/30 transition-colors duration-500 pointer-events-none">
-          {/* Micro Cardinal Ticks */}
-          <span className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-accent-warm/60 shadow-[0_0_8px_#ff7a45]" />
-          <span className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-1.5 h-1.5 rounded-full bg-accent-warm/60 shadow-[0_0_8px_#ff7a45]" />
-          <span className="absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-accent-warm/40" />
-          <span className="absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-accent-warm/40" />
-        </div>
-
-        {/* Layer 3: Autonomous Luminous Corona Sweep (Refined Conic Glow) */}
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{
-            duration: isHovered ? 6 : 9,
-            repeat: Infinity,
-            ease: "linear",
-          }}
-          className="absolute inset-[-6px] rounded-full pointer-events-none"
-          style={{
-            background:
-              "conic-gradient(from 0deg, transparent 0deg, transparent 55%, rgba(255,122,69,0.15) 75%, #ff7a45 90%, #ffc107 97%, transparent 100%)",
-            filter: "blur(3px)",
-          }}
-        />
-
-        {/* Layer 4: Crisp High-Intensity Corona Edge */}
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{
-            duration: isHovered ? 6 : 9,
-            repeat: Infinity,
-            ease: "linear",
-          }}
-          className="absolute inset-[-5px] rounded-full pointer-events-none"
-          style={{
-            background:
-              "conic-gradient(from 0deg, transparent 0deg, transparent 65%, rgba(255,122,69,0.3) 82%, #ff7a45 92%, #ffffff 98%, transparent 100%)",
-          }}
-        />
-
-        {/* Layer 5: Autonomous Precision Orbital Tech Satellite Bead */}
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{
-            duration: isHovered ? 6 : 9,
-            repeat: Infinity,
-            ease: "linear",
-          }}
-          className="absolute inset-[-6px] rounded-full pointer-events-none"
-        >
-          <div className="w-3.5 h-3.5 rounded-full bg-white shadow-[0_0_16px_#ff7a45,0_0_8px_#ff9f68] absolute top-0 left-1/2 -translate-x-1/2 border-2 border-accent-warm" />
-        </motion.div>
-
-        {/* Layer 6: Inner Circular Portrait Frame with Specular Liquid Glass Lens */}
-        <div className="w-[calc(100%-16px)] sm:w-[calc(100%-20px)] h-[calc(100%-16px)] sm:h-[calc(100%-20px)] rounded-full overflow-hidden bg-[#0d1017] relative z-10 border border-white/15 shadow-[0_16px_50px_rgba(0,0,0,0.85)]">
-          {/* Depth Parallax Photo */}
-          <motion.img
-            src="https://avatars.githubusercontent.com/u/180562649?v=4"
-            alt="Siddharth - Software Developer"
-            style={{ x: photoX, y: photoY }}
-            className="w-full h-full object-cover object-top scale-105 group-hover:scale-110 transition-transform duration-700 ease-out"
-          />
-
-          {/* Subtle Cinematic Vignette */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent pointer-events-none" />
-
-          {/* Liquid Glass Interactive Specular Glare Reflection */}
-          <div
-            className="absolute inset-0 pointer-events-none transition-opacity duration-300 rounded-full"
-            style={{
-              opacity: isHovered ? 0.85 : 0.25,
-              background: `radial-gradient(circle 140px at ${glarePos.x}% ${glarePos.y}%, rgba(255,255,255,0.28) 0%, rgba(255,122,69,0.12) 40%, transparent 80%)`,
-            }}
-          />
-
-          {/* Fine Inner Neon Edge Ring */}
-          <div className="absolute inset-0 rounded-full border border-accent-warm/25 pointer-events-none shadow-[inset_0_0_20px_rgba(255,122,69,0.2)]" />
-        </div>
-      </motion.div>
-    </motion.div>
   );
 }
 
@@ -283,8 +108,16 @@ export default function About() {
   const sectionRef = useRef(null);
   const isInView = useInView(sectionRef, { once: false, margin: "-60px 0px" });
 
+  const { scrollYProgress: rawScroll } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const smoothScroll = useSpring(rawScroll, { stiffness: 210, damping: 30, mass: 0.3 });
+  const servicesRotateX = useTransform(smoothScroll, [0.15, 0.55], [7, 0]);
+  const servicesY = useTransform(smoothScroll, [0.15, 0.6], [28, 0]);
+  const narrativeRotateY = useTransform(smoothScroll, [0.15, 0.6], [5, 0]);
+
   const [activeService, setActiveService] = useState(0);
-  const [isMarqueeHovered, setIsMarqueeHovered] = useState(false);
   const [resumeUrl, setResumeUrl] = useState("/resume/Siddharth_Shakyawal_Resume.pdf");
   const [gitStats, setGitStats] = useState({
     contributions: 151,
@@ -369,131 +202,151 @@ export default function About() {
     <section
       ref={sectionRef}
       id="about"
-      className="relative w-full py-20 md:py-28 z-20 overflow-hidden bg-[#090c13] scroll-mt-24"
+      className="relative w-full pt-12 pb-20 md:pt-16 md:pb-28 z-20 overflow-hidden bg-[#050303] scroll-mt-24"
     >
-      {/* 1. Dynamic Liquid Plasma Background (Reacts on hover & scroll) */}
+      {/* 1. Dynamic Liquid Plasma Background (Warm Ember & Obsidian) */}
       <AboutLiquidBackground />
 
-      {/* Atmospheric ambient lighting */}
-      <div className="absolute top-1/4 right-1/4 w-[500px] h-[500px] bg-accent-warm/15 blur-[180px] rounded-full pointer-events-none z-0" />
-      <div className="absolute bottom-1/4 left-1/4 w-[450px] h-[450px] bg-accent-warm/[0.04] blur-[180px] rounded-full pointer-events-none z-0" />
+      {/* Atmospheric ambient studio lighting (zero-cost radial gradients replace blur-[180px]) */}
+      <div
+        aria-hidden="true"
+        className="absolute top-1/4 right-[6%] w-[560px] h-[560px] rounded-full pointer-events-none z-0"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(255, 94, 26, 0.06) 0%, rgba(255, 94, 26, 0.015) 45%, transparent 72%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute bottom-1/4 left-[10%] w-[500px] h-[500px] rounded-full pointer-events-none z-0"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(234, 88, 12, 0.04) 0%, rgba(234, 88, 12, 0.01) 45%, transparent 72%)",
+        }}
+      />
 
       <div className="w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 relative z-10">
 
-        {/* ========================================================= */}
-        {/* TOP ZONE: Hello + Dynamic Typewriter Title + Liquid Portrait */}
-        {/* ========================================================= */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center mb-14 md:mb-16">
+        {/* TOP ZONE: Editorial Intro (Left) + Open Clean Stage (Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center mb-10 sm:mb-14">
 
-          {/* Left Column: Hello, Accent Line & Dynamic Typewriter Headline */}
+          {/* LEFT AREA: Clean Headline, Role Typer & CTAs */}
           <motion.div
-            initial={{ opacity: 0, x: -40 }}
+            initial={{ opacity: 0, x: -30 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 flex flex-col justify-center"
+            className="lg:col-span-6 relative flex flex-col justify-center py-6 sm:py-10"
           >
-            {/* "Hello ." */}
-            <div className="flex items-center gap-1.5 mb-3">
-              <span className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                Hello
-              </span>
-              <span className="w-2.5 h-2.5 rounded-full bg-accent-warm inline-block animate-pulse shadow-[0_0_12px_#ff7a45]" />
-            </div>
+            <CollaborativeCursorReveal
+              direction="left"
+              secondaryDirection="right"
+              label="Sid // Intro"
+              secondaryLabel="Hero // Type"
+              theme="ember"
+              secondaryTheme="amber"
+              delay={0.08}
+              duration={3.4}
+            >
+              {/* Foreground Running Text & CTAs */}
+              <div className="relative z-30 flex flex-col justify-center">
+              {/* "Hello ." */}
+              <div className="flex items-center gap-1.5 mb-2.5 sm:mb-3">
+                <span className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight drop-shadow-md">
+                  Hello
+                </span>
+                <span className="w-2.5 h-2.5 rounded-full bg-accent-warm inline-block animate-pulse shadow-[0_0_12px_#ff7a45]" />
+              </div>
 
-            {/* "—— I'm Siddharth" (Only Siddharth, no Shakyawal) */}
-            <div className="flex items-center gap-4 mb-3">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={isInView ? { width: 56 } : {}}
-                transition={{ duration: 0.8, delay: 0.2 }}
-                className="h-[2px] bg-accent-warm shadow-[0_0_8px_#ff7a45]"
-              />
-              <span className="text-gray-200 font-semibold text-lg sm:text-xl tracking-wide">
-                I'm Siddharth
-              </span>
-            </div>
+              {/* "—— I'm Siddharth" */}
+              <div className="flex items-center gap-4 mb-2.5 sm:mb-3">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={isInView ? { width: 56 } : {}}
+                  transition={{ duration: 0.8, delay: 0.2 }}
+                  className="h-[2px] bg-accent-warm shadow-[0_0_8px_#ff7a45]"
+                />
+                <span className="text-gray-200 font-semibold text-base sm:text-xl tracking-wide drop-shadow-md">
+                  I'm Siddharth
+                </span>
+              </div>
 
-            {/* Dynamic Typing Animated Headline (No wrapping, single line) */}
-            <DynamicTypingHeadline />
+              {/* Dynamic Typing Animated Headline */}
+              <DynamicTypingHeadline />
 
-            {/* Liquid Theme Action Buttons: Pill Shaped (rounded-full) */}
-            <div className="flex items-center gap-4 sm:gap-5 flex-wrap">
-              <motion.a
-                href="#contact"
-                onClick={(e) => handleScroll(e, "#contact")}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-8 py-4 rounded-full bg-gradient-to-r from-accent-warm via-orange-500 to-amber-500 hover:from-orange-500 hover:to-accent-warm text-white font-bold text-sm tracking-wide transition-all shadow-[0_0_35px_rgba(255,122,69,0.5)] hover:shadow-[0_0_55px_rgba(255,122,69,0.8)] cursor-pointer backdrop-blur-md"
-              >
-                Got a project?
-              </motion.a>
+              {/* Liquid Theme Action Buttons: Pill Shaped (rounded-full) */}
+              <div className="flex items-center gap-3.5 sm:gap-5 flex-wrap">
+                <motion.a
+                  href="#contact"
+                  onClick={(e) => handleScroll(e, "#contact")}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="px-7 sm:px-8 py-3.5 sm:py-4 rounded-full bg-gradient-to-r from-accent-warm via-orange-500 to-amber-500 hover:from-orange-500 hover:to-accent-warm text-white font-bold text-sm tracking-wide transition-all shadow-[0_0_35px_rgba(255,122,69,0.5)] hover:shadow-[0_0_55px_rgba(255,122,69,0.8)] cursor-pointer backdrop-blur-md"
+                >
+                  Got a project?
+                </motion.a>
 
-              <motion.a
-                href={resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-8 py-4 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 hover:border-accent-warm/70 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.4)] font-bold text-sm tracking-wide hover:scale-105 active:scale-95 transition-all duration-300 flex items-center gap-2.5 cursor-pointer"
-              >
-                <span>My resume</span>
-                <Download className="w-4 h-4 text-accent-warm" />
-              </motion.a>
-            </div>
+                <motion.a
+                  href={resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="px-7 sm:px-8 py-3.5 sm:py-4 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 hover:border-accent-warm/70 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.4)] font-bold text-sm tracking-wide hover:scale-105 active:scale-95 transition-all duration-300 flex items-center gap-2.5 cursor-pointer"
+                >
+                  <span>My resume</span>
+                  <Download className="w-4 h-4 text-accent-warm" />
+                </motion.a>
+              </div>
+              </div>
+            </CollaborativeCursorReveal>
           </motion.div>
 
-          {/* Right Column: Dynamic Interactive Cybernetic Portrait */}
-          <InteractiveCyberPortrait isInView={isInView} />
+          {/* RIGHT AREA: Clean open space reserved for future profile visuals */}
+          <div className="hidden lg:block lg:col-span-6" aria-hidden="true" />
 
         </div>
 
         {/* ========================================================= */}
         {/* MIDDLE ZONE: Architectural Moving Technical Skills Strip  */}
         {/* ========================================================= */}
-        <div
-          onMouseEnter={() => setIsMarqueeHovered(true)}
-          onMouseLeave={() => setIsMarqueeHovered(false)}
-          className="w-full my-12 sm:my-16 relative"
+        <CollaborativeCursorReveal
+          direction="right"
+          secondaryDirection="left"
+          label="Stack // Sync"
+          secondaryLabel="Skills // Track"
+          theme="amber"
+          secondaryTheme="crimson"
+          delay={0.22}
+          duration={3.3}
+          className="w-full mb-12 sm:mb-16"
         >
-          {/* Architectural Edge-to-Edge Track (No heavy isolated pill box) */}
-          <div className="relative py-4 sm:py-5 border-y border-white/[0.08] bg-white/[0.015] backdrop-blur-md overflow-hidden group">
+          <div className="relative py-4 sm:py-5 border-y border-white/[0.08] bg-[#070404]/90 overflow-hidden group">
 
             {/* Glowing Accent Lines on Top & Bottom Track Borders */}
-            <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-accent-warm/40 to-transparent pointer-events-none" />
+            <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-accent-warm/45 to-transparent pointer-events-none" />
             <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent pointer-events-none" />
 
-            {/* Liquid Edge Gradient Masks */}
-            <div className="absolute left-0 top-0 bottom-0 w-20 sm:w-36 bg-gradient-to-r from-[#090c13] via-[#090c13]/85 to-transparent z-10 pointer-events-none" />
-            <div className="absolute right-0 top-0 bottom-0 w-20 sm:w-36 bg-gradient-to-l from-[#090c13] via-[#090c13]/85 to-transparent z-10 pointer-events-none" />
+            {/* Liquid Edge Gradient Masks matched to Deep Obsidian */}
+            <div className="absolute left-0 top-0 bottom-0 w-20 sm:w-36 bg-gradient-to-r from-[#050303] via-[#050303]/85 to-transparent z-10 pointer-events-none" />
+            <div className="absolute right-0 top-0 bottom-0 w-20 sm:w-36 bg-gradient-to-l from-[#050303] via-[#050303]/85 to-transparent z-10 pointer-events-none" />
 
-            {/* Seamless Moving Marquee */}
-            <motion.div
-              animate={{ x: isMarqueeHovered ? "-20%" : ["0%", "-50%"] }}
-              transition={{
-                x: {
-                  repeat: Infinity,
-                  repeatType: "loop",
-                  duration: isMarqueeHovered ? 55 : 28,
-                  ease: "linear",
-                },
-              }}
-              className="flex items-center gap-3.5 sm:gap-5 whitespace-nowrap w-max"
-            >
+            {/* Seamless GPU Moving Marquee (pauses cleanly on hover without snap) */}
+            <div className="flex items-center gap-3.5 sm:gap-5 whitespace-nowrap w-max animate-marquee-smooth">
               {[...resumeSkills, ...resumeSkills].map((skill, idx) => (
                 <div
                   key={idx}
                   className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] hover:border-accent-warm/50 transition-all duration-300 group/tech cursor-pointer select-none"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-accent-warm/80 group-hover/tech:bg-accent-warm group-hover/tech:scale-125 transition-all duration-300 shadow-[0_0_8px_#ff7a45]" />
-                  <span className="text-xs sm:text-[0.8rem] font-bold tracking-wider uppercase text-gray-300 group-hover/tech:text-white group-hover/tech:drop-shadow-[0_0_10px_rgba(255,122,69,0.7)] transition-all duration-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent-warm/80 group-hover/tech:bg-accent-warm group-hover/tech:scale-125 transition-all duration-300 shadow-[0_0_8px_#ff6b2b]" />
+                  <span className="text-xs sm:text-[0.8rem] font-bold tracking-wider uppercase text-gray-300 group-hover/tech:text-white group-hover/tech:drop-shadow-[0_0_10px_rgba(255,107,43,0.7)] transition-all duration-300">
                     {skill}
                   </span>
                 </div>
               ))}
-            </motion.div>
+            </div>
 
           </div>
-        </div>
+        </CollaborativeCursorReveal>
 
         {/* ========================================================= */}
         {/* BOTTOM ZONE: Services, Narrative, Aligned Education & Stats */}
@@ -503,13 +356,26 @@ export default function About() {
           {/* Top Half: Services on Left & About Narrative on Right */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start mb-10">
 
-            {/* Left: Strictly the 3 Core Services Timeline */}
+            {/* Left: Strictly the 3 Core Services Timeline with scroll 3D perspective */}
             <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              animate={isInView ? { opacity: 1, x: 0 } : {}}
-              transition={{ duration: 0.9, delay: 0.45 }}
+              style={{
+                rotateX: servicesRotateX,
+                y: servicesY,
+                transformPerspective: 1200,
+                willChange: "transform",
+              }}
               className="lg:col-span-5 flex flex-col justify-start relative"
             >
+              <CollaborativeCursorReveal
+                direction="left"
+                secondaryDirection="bottom"
+                label="Arch // Grid"
+                secondaryLabel="UI // Motion"
+                theme="crimson"
+                secondaryTheme="ember"
+                delay={0.18}
+                duration={3.4}
+              >
               <div className="relative">
                 {/* Vertical Connecting Line strictly between the 3 services */}
                 <div className="absolute left-[13px] top-5 bottom-5 w-[2px] bg-white/10 z-0">
@@ -536,17 +402,21 @@ export default function About() {
                         <div className="w-7 flex justify-center shrink-0">
                           <div
                             className={`w-3.5 h-3.5 rounded-full border-2 transition-all duration-300 ${isHovered
-                              ? "bg-accent-warm border-white shadow-[0_0_15px_rgba(255,122,69,1)] scale-125"
-                              : "bg-[#090c13] border-accent-warm/75"
+                              ? "bg-accent-warm border-white shadow-[0_0_15px_rgba(255,107,43,1)] scale-125"
+                              : "bg-[#050303] border-accent-warm/75"
                               }`}
                           />
                         </div>
 
-                        {/* Liquid Glass Card Container */}
-                        <div className={`p-4 rounded-2xl backdrop-blur-xl border transition-all duration-300 flex items-start gap-3.5 flex-grow ${isHovered
-                          ? "bg-white/[0.08] border-accent-warm/50 shadow-[0_8px_30px_rgba(255,122,69,0.2)]"
-                          : "bg-white/[0.03] border-white/10 hover:border-white/20 shadow-[0_8px_20px_rgba(0,0,0,0.3)]"
-                          }`}>
+                        {/* Liquid Glass Card Container with 3D Tilt & Specular Glow */}
+                        <TiltSpotlightCard
+                          maxTilt={4}
+                          glowRadius={220}
+                          className={`p-4 rounded-2xl border transition-all duration-300 flex items-start gap-3.5 flex-grow ${isHovered
+                            ? "bg-white/[0.08] border-accent-warm/50 shadow-[0_8px_30px_rgba(255,122,69,0.2)]"
+                            : "bg-white/[0.035] border-white/10 hover:border-white/20 shadow-[0_8px_20px_rgba(0,0,0,0.3)]"
+                            }`}
+                        >
                           <div className={`p-2.5 rounded-xl border transition-all duration-300 shrink-0 ${isHovered
                             ? "bg-accent-warm/20 border-accent-warm text-accent-warm shadow-[0_0_15px_rgba(255,122,69,0.3)]"
                             : "bg-white/5 border-white/10 text-gray-400 group-hover:text-white"
@@ -563,21 +433,35 @@ export default function About() {
                               {item.subtitle}
                             </p>
                           </div>
-                        </div>
+                        </TiltSpotlightCard>
                       </div>
                     );
                   })}
                 </div>
               </div>
+              </CollaborativeCursorReveal>
             </motion.div>
 
-            {/* Right: Resume Summary & Verified Production Highlights */}
+            {/* Right: Resume Summary & Verified Production Highlights with scroll 3D perspective */}
             <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              animate={isInView ? { opacity: 1, x: 0 } : {}}
-              transition={{ duration: 0.9, delay: 0.45 }}
+              style={{
+                rotateY: narrativeRotateY,
+                y: servicesY,
+                transformPerspective: 1200,
+                willChange: "transform",
+              }}
               className="lg:col-span-7 flex flex-col justify-start"
             >
+              <CollaborativeCursorReveal
+                direction="right"
+                secondaryDirection="top"
+                label="Core // Bio"
+                secondaryLabel="Copy // Polish"
+                theme="cream"
+                secondaryTheme="amber"
+                delay={0.26}
+                duration={3.4}
+              >
               {/* "About me" Heading */}
               <div className="mb-4">
                 <h3 className="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
@@ -585,9 +469,9 @@ export default function About() {
                 </h3>
               </div>
 
-              {/* Exact Resume Summary from Siddharth's Uploaded Resume */}
+              {/* Summary from Siddharth's Resume */}
               <p className="text-gray-300 text-sm sm:text-base leading-relaxed mb-6 font-light">
-                Software Engineer specializing in <strong className="text-white font-semibold">Backend Systems</strong> and <strong className="text-white font-semibold">Applied AI/ML</strong>, proficient in Python, Java (Spring Boot), and React. Experienced in architecting hallucination-free Structured RAG pipelines, deterministic data retrieval layers, and LLM orchestration workflows. Proven background building resilient data ingestion pipelines, scalable microservices, and secure, multi-tenant APIs.
+                Software Engineer specializing in <strong className="text-white font-semibold">Backend Systems</strong> and <strong className="text-white font-semibold">Applied AI/ML</strong>, proficient in Python, Java (Spring Boot), and React. Experienced in building Structured RAG pipelines, reliable data retrieval layers, and LLM workflows alongside resilient data ingestion, scalable microservices, and multi-tenant APIs.
               </p>
 
               {/* Verified Production Experience from Resume */}
@@ -611,6 +495,7 @@ export default function About() {
                   </span>
                 </div>
               </div>
+              </CollaborativeCursorReveal>
             </motion.div>
 
           </div>
@@ -623,7 +508,18 @@ export default function About() {
             className="pt-8 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center"
           >
             {/* Left: Clean, Unboxed Education Aligned with Stats */}
-            <div className="lg:col-span-5 flex items-center gap-4 group">
+            <CollaborativeCursorReveal
+              direction="bottom"
+              secondaryDirection="left"
+              label="Edu // Track"
+              secondaryLabel="Campus // Bio"
+              theme="amber"
+              secondaryTheme="cream"
+              delay={0.2}
+              duration={3.3}
+              className="lg:col-span-5"
+            >
+            <div className="flex items-center gap-4 group">
               <div className="p-3 rounded-2xl bg-white/[0.04] border border-white/10 text-accent-warm shrink-0 shadow-lg group-hover:scale-105 group-hover:border-accent-warm/50 transition-all">
                 <GraduationCap className="w-5 h-5" />
               </div>
@@ -639,17 +535,29 @@ export default function About() {
                 </p>
               </div>
             </div>
+            </CollaborativeCursorReveal>
 
             {/* Right: Unboxed GitHub Stats directly across from Education */}
-            <div className="lg:col-span-7 grid grid-cols-3 gap-6 sm:gap-10">
+            <CollaborativeCursorReveal
+              direction="top"
+              secondaryDirection="right"
+              label="Live // Stats"
+              secondaryLabel="Git // Sync"
+              theme="ember"
+              secondaryTheme="crimson"
+              delay={0.28}
+              duration={3.4}
+              className="lg:col-span-7"
+            >
+            <div className="grid grid-cols-3 gap-6 sm:gap-10">
               {stats.map((stat, idx) => (
                 <motion.div
                   key={idx}
                   whileHover={{ y: -3 }}
                   className="flex flex-col relative group cursor-pointer"
                 >
-                  <p className="font-display text-3xl sm:text-4xl lg:text-[2.85rem] font-black text-white tracking-tight leading-none group-hover:text-accent-warm transition-colors duration-300">
-                    {stat.value.split(" ")[0]}{" "}
+                  <p className="font-display text-3xl sm:text-4xl lg:text-[2.85rem] font-black text-white tracking-tight leading-none group-hover:text-accent-warm transition-colors duration-300 tabular-nums">
+                    <CountUpNumber value={stat.value.split(" ")[0]} />{" "}
                     <span className="text-accent-warm font-light">
                       {stat.value.split(" ")[1] || ""}
                     </span>
@@ -666,10 +574,22 @@ export default function About() {
                 </motion.div>
               ))}
             </div>
+            </CollaborativeCursorReveal>
           </motion.div>
 
           {/* Social Links & Location Bar */}
-          <div className="mt-8 pt-6 border-t border-white/5 flex items-center justify-between flex-wrap gap-4">
+          <CollaborativeCursorReveal
+            direction="bottom"
+            secondaryDirection="right"
+            label="Links // Bar"
+            secondaryLabel="Deploy // Live"
+            theme="ember"
+            secondaryTheme="amber"
+            delay={0.32}
+            duration={3.1}
+            className="mt-8"
+          >
+          <div className="pt-6 border-t border-white/5 flex items-center justify-between flex-wrap gap-4">
             <div className="flex items-center gap-4 flex-wrap">
               <motion.a
                 href="https://github.com/musxsid"
@@ -687,7 +607,7 @@ export default function About() {
               </motion.a>
 
               <motion.a
-                href="https://linkedin.com"
+                href="https://www.linkedin.com/in/siddharth-shakyawal/"
                 target="_blank"
                 rel="noreferrer"
                 whileHover={{ scale: 1.04 }}
@@ -706,6 +626,7 @@ export default function About() {
               <span>Kota, Rajasthan • Pune, India</span>
             </div>
           </div>
+          </CollaborativeCursorReveal>
 
         </div>
 

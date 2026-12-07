@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { observeElementVisibility } from "../hooks/useInViewport";
 
 export default function GitHubBackgroundCanvas() {
   const canvasRef = useRef(null);
@@ -9,7 +10,8 @@ export default function GitHubBackgroundCanvas() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let animationFrameId;
+    let animationFrameId = null;
+    let isRunning = false;
     let width = (canvas.width = canvas.offsetWidth);
     let height = (canvas.height = canvas.offsetHeight);
 
@@ -252,16 +254,28 @@ export default function GitHubBackgroundCanvas() {
         ctx.globalAlpha = 1;
       });
 
-      animationFrameId = requestAnimationFrame(render);
+      if (isRunning) {
+        animationFrameId = requestAnimationFrame(render);
+      }
     };
 
-    render();
+    const stopObserving = observeElementVisibility(canvas, (visible) => {
+      if (visible && !isRunning) {
+        isRunning = true;
+        animationFrameId = requestAnimationFrame(render);
+      } else if (!visible && isRunning) {
+        isRunning = false;
+        if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      }
+    });
 
     return () => {
+      stopObserving();
+      isRunning = false;
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("mousemove", handleMouseMove);
       document.removeEventListener("mouseleave", handleMouseLeave);
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
   }, []);
 

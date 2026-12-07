@@ -1,275 +1,403 @@
 import { useEffect, useRef } from "react";
+import { observeElementVisibility } from "../hooks/useInViewport";
 
 /**
- * Minimalist Architectural Kinetic Grid & Refractive Spotlight Canvas
- * Engineered specifically for the "Selected Work" section:
- * - Minimal, uncluttered, luxury obsidian atmosphere
- * - Interactive cursor-driven architectural crosshair illumination
- * - Specular optical glow with smooth fluid inertia
- * - Weightless ambient quanta motes with elastic magnetic deflection
- * - High-DPI Retina support and 60-120 FPS performance
+ * Viewport-locked 1:1 Interactive Ember Force-Field & Constellation Lattice.
+ * Mounted inside a sticky h-screen container so canvas coordinates always match
+ * mouse coordinates 1:1 with zero vertical stretching regardless of section height.
  */
 export default function ProjectBackgroundCanvas() {
   const canvasRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!canvas) return undefined;
 
-    let animationFrameId;
-    let width = 0;
-    let height = 0;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const ctx = canvas.getContext("2d", { alpha: true });
+    if (!ctx) return undefined;
 
-    const resize = () => {
-      if (!canvas) return;
+    let animationFrameId = 0;
+    let isVisible = true;
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = 1;
+
+    let nodes = [];
+    let embers = [];
+    let ripples = [];
+
+    const pointer = {
+      x: -9999,
+      y: -9999,
+      smoothX: -9999,
+      smoothY: -9999,
+      vx: 0,
+      vy: 0,
+      active: 0,
+      inside: false,
+      lastDistRipple: 0,
+    };
+
+    const buildScene = () => {
       const rect = canvas.getBoundingClientRect();
-      width = rect.width;
-      height = rect.height;
+      width = Math.max(320, Math.round(rect.width || window.innerWidth));
+      height = Math.max(320, Math.round(rect.height || window.innerHeight));
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Clean hex-staggered architectural constellation nodes
+      const spacing = width < 640 ? 78 : 96;
+      const cols = Math.ceil(width / spacing) + 2;
+      const rows = Math.ceil(height / spacing) + 2;
+      nodes = [];
+
+      for (let r = 0; r < rows; r += 1) {
+        const xShift = r % 2 === 1 ? spacing * 0.5 : 0;
+        for (let c = 0; c < cols; c += 1) {
+          const seed = Math.sin(r * 29.1 + c * 53.7) * 43758.5453;
+          const rnd = seed - Math.floor(seed);
+          const rnd2 = Math.sin(r * 13.7 + c * 89.3) * 0.5 + 0.5;
+          const bx = -spacing * 0.5 + c * spacing + xShift + (rnd - 0.5) * spacing * 0.34;
+          const by = -spacing * 0.5 + r * spacing + (rnd2 - 0.5) * spacing * 0.34;
+          nodes.push({
+            bx,
+            by,
+            x: bx,
+            y: by,
+            ox: 0,
+            oy: 0,
+            vx: 0,
+            vy: 0,
+            phase: rnd * Math.PI * 2,
+            speed: 0.7 + rnd2 * 0.7,
+            heat: 0,
+            tone: rnd2,
+          });
+        }
+      }
+
+      const emberCount = width < 640 ? 26 : 52;
+      embers = Array.from({ length: emberCount }, (_, i) => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: -0.35 - Math.random() * 0.45,
+        r: 1.3 + (i % 3) * 0.7,
+        alpha: 0.3 + (i % 5) * 0.12,
+        tone: i % 3,
+      }));
     };
 
-    resize();
-    window.addEventListener("resize", resize);
-
-    // Mouse coordinates with fluid spring damping
-    const mouse = {
-      x: -1000,
-      y: -1000,
-      targetX: -1000,
-      targetY: -1000,
-      active: false,
+    const spawnRipple = (x, y, maxR = 260, alpha = 0.55) => {
+      if (ripples.length > 6) ripples.shift();
+      ripples.push({ x, y, r: 8, maxR, alpha });
     };
 
-    const handleMouseMove = (e) => {
+    const onMouseMove = (e) => {
       const rect = canvas.getBoundingClientRect();
-      // Activate when cursor is within or near the Projects section
-      if (
-        e.clientY >= rect.top - 80 &&
-        e.clientY <= rect.bottom + 80 &&
-        e.clientX >= rect.left &&
-        e.clientX <= rect.right
-      ) {
-        mouse.targetX = e.clientX - rect.left;
-        mouse.targetY = e.clientY - rect.top;
-        mouse.active = true;
-      } else {
-        mouse.active = false;
+      const lx = e.clientX - rect.left;
+      const ly = e.clientY - rect.top;
+      const inBounds = lx >= 0 && lx <= rect.width && ly >= 0 && ly <= rect.height;
+
+      pointer.inside = inBounds;
+      if (inBounds) {
+        if (pointer.x < -1000) {
+          pointer.smoothX = lx;
+          pointer.smoothY = ly;
+        } else {
+          pointer.vx = Math.max(-45, Math.min(45, lx - pointer.x));
+          pointer.vy = Math.max(-45, Math.min(45, ly - pointer.y));
+        }
+        pointer.x = lx;
+        pointer.y = ly;
+        pointer.active = 1;
+
+        const stepDist = Math.hypot(pointer.vx, pointer.vy);
+        pointer.lastDistRipple += stepDist;
+        if (pointer.lastDistRipple > 110) {
+          pointer.lastDistRipple = 0;
+          spawnRipple(lx, ly, 190, 0.35);
+        }
       }
     };
 
-    const handleMouseLeave = () => {
-      mouse.active = false;
-      mouse.targetX = -1000;
-      mouse.targetY = -1000;
+    const onMouseDown = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const lx = e.clientX - rect.left;
+      const ly = e.clientY - rect.top;
+      if (lx >= 0 && lx <= rect.width && ly >= 0 && ly <= rect.height) {
+        spawnRipple(lx, ly, 340, 0.75);
+      }
     };
 
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    document.addEventListener("mouseleave", handleMouseLeave);
+    const onMouseLeave = () => {
+      pointer.inside = false;
+    };
 
-    // Weightless Ambient Quanta (Just 16 minimal, breathing luminous motes)
-    const moteCount = 16;
-    const motes = [];
-    const moteColors = [
-      "rgba(255, 122, 69, 0.75)", // Signature Warm Coral
-      "rgba(255, 179, 0, 0.65)",  // Golden Amber
-      "rgba(255, 255, 255, 0.60)", // Pure Star White
-    ];
+    buildScene();
 
-    for (let i = 0; i < moteCount; i++) {
-      motes.push({
-        x: Math.random() * (width || 1200),
-        y: Math.random() * (height || 1800),
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: -0.15 - Math.random() * 0.22, // Gentle upward buoyant drift
-        radius: Math.random() * 1.5 + 1.0,
-        color: moteColors[i % moteColors.length],
-        pulseOffset: Math.random() * Math.PI * 2,
-        pulseSpeed: 0.015 + Math.random() * 0.015,
-      });
+    let resizeObserver = null;
+    if (typeof ResizeObserver !== "undefined" && canvas.parentElement) {
+      resizeObserver = new ResizeObserver(() => buildScene());
+      resizeObserver.observe(canvas.parentElement);
     }
 
-    let time = 0;
+    window.addEventListener("resize", buildScene, { passive: true });
+    window.addEventListener("mousemove", onMouseMove, { passive: true });
+    window.addEventListener("mousedown", onMouseDown, { passive: true });
+    document.addEventListener("mouseleave", onMouseLeave);
 
-    const render = () => {
-      time += 0.012;
+    let lastTime = performance.now();
+    let elapsed = 0;
+
+    const renderFrame = (now) => {
+      animationFrameId = 0;
+      if (!isVisible) return;
+
+      const dt = Math.min(0.05, Math.max(0.008, (now - lastTime) / 1000));
+      lastTime = now;
+      elapsed += dt;
+
       ctx.clearRect(0, 0, width, height);
 
-      // Smooth mouse interpolation
-      if (mouse.active) {
-        mouse.x += (mouse.targetX - mouse.x) * 0.085;
-        mouse.y += (mouse.targetY - mouse.y) * 0.085;
+      if (pointer.inside) {
+        pointer.smoothX += (pointer.x - pointer.smoothX) * 0.28;
+        pointer.smoothY += (pointer.y - pointer.smoothY) * 0.28;
+        pointer.active = Math.min(1, pointer.active + dt * 4);
       } else {
-        mouse.x += (-1000 - mouse.x) * 0.05;
-        mouse.y += (-1000 - mouse.y) * 0.05;
+        pointer.active *= Math.pow(0.08, dt);
+      }
+      pointer.vx *= 0.85;
+      pointer.vy *= 0.85;
+
+      const mx = pointer.smoothX;
+      const my = pointer.smoothY;
+      const hasCursor = pointer.active > 0.02 && mx > -500 && Number.isFinite(mx) && Number.isFinite(my);
+      const radius = width < 640 ? 190 : 280;
+      const maxConnectDist = width < 640 ? 105 : 130;
+
+      // Update ripples
+      for (let i = ripples.length - 1; i >= 0; i -= 1) {
+        const rp = ripples[i];
+        rp.r += 260 * dt;
+        rp.alpha *= Math.pow(0.18, dt);
+        if (rp.r >= rp.maxR || rp.alpha <= 0.02) ripples.splice(i, 1);
       }
 
-      const hasMouse = mouse.x > -500 && mouse.y > -500;
+      // 1. Physics update for constellation nodes (crisp spring + magnetic cursor repulsion/swirl)
+      for (let i = 0; i < nodes.length; i += 1) {
+        const n = nodes[i];
+        const idleX = Math.cos(elapsed * n.speed + n.phase) * 5;
+        const idleY = Math.sin(elapsed * n.speed * 0.9 + n.phase * 1.3) * 5;
 
-      // 1. Soft Specular Optical Caustic Glow (Follows cursor smoothly)
-      if (hasMouse) {
-        const glowRadius = 380;
-        const radialGlow = ctx.createRadialGradient(
-          mouse.x,
-          mouse.y,
-          0,
-          mouse.x,
-          mouse.y,
-          glowRadius
-        );
-        radialGlow.addColorStop(0, "rgba(255, 122, 69, 0.11)");
-        radialGlow.addColorStop(0.35, "rgba(255, 179, 0, 0.04)");
-        radialGlow.addColorStop(0.7, "rgba(255, 122, 69, 0.012)");
-        radialGlow.addColorStop(1, "transparent");
+        let targetX = idleX;
+        let targetY = idleY;
+        let targetHeat = 0;
 
-        ctx.fillStyle = radialGlow;
-        ctx.fillRect(0, 0, width, height);
-      }
-
-      // 2. Minimalist Architectural Grid & Interactive Coordinate Crosshairs
-      const gridStep = 96; // Spacious architectural blueprint spacing
-      const mouseRadius = 260;
-
-      // Draw faint baseline grid points
-      const startX = 0;
-      const startY = 0;
-
-      for (let x = startX; x < width; x += gridStep) {
-        for (let y = startY; y < height; y += gridStep) {
-          let alpha = 0.04;
-          let armLength = 3;
-          let isHovered = false;
-
-          if (hasMouse) {
-            const dx = x - mouse.x;
-            const dy = y - mouse.y;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-
-            if (dist < mouseRadius) {
-              const factor = 1 - dist / mouseRadius;
-              alpha = 0.04 + factor * 0.45;
-              armLength = 3 + factor * 5;
-              isHovered = true;
-            }
-          }
-
-          ctx.beginPath();
-          // Horizontal tick of crosshair
-          ctx.moveTo(x - armLength, y);
-          ctx.lineTo(x + armLength, y);
-          // Vertical tick of crosshair
-          ctx.moveTo(x, y - armLength);
-          ctx.lineTo(x, y + armLength);
-
-          ctx.strokeStyle = isHovered
-            ? `rgba(255, 122, 69, ${alpha})`
-            : `rgba(255, 255, 255, ${alpha})`;
-          ctx.lineWidth = isHovered ? 1.2 : 0.75;
-          ctx.stroke();
-
-          // If close to cursor, draw small radiant center core
-          if (isHovered && alpha > 0.22) {
-            ctx.beginPath();
-            ctx.arc(x, y, 1.2, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(255, 179, 0, ${alpha * 0.9})`;
-            ctx.fill();
-          }
-        }
-      }
-
-      // 3. Subtle Horizon Guideline with Gentle Cursor Deflection
-      const horizonY = height * 0.48;
-      ctx.beginPath();
-      ctx.moveTo(0, horizonY);
-
-      for (let x = 0; x <= width; x += 40) {
-        let deflect = 0;
-        if (hasMouse) {
-          const dx = x - mouse.x;
-          const dy = horizonY - mouse.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 220) {
-            const factor = 1 - dist / 220;
-            deflect = Math.sin(factor * Math.PI) * 16 * (dy < 0 ? -1 : 1);
-          }
-        }
-        const wave = Math.sin(x * 0.002 + time * 0.8) * 4;
-        ctx.lineTo(x, horizonY + wave + deflect);
-      }
-
-      ctx.strokeStyle = "rgba(255, 122, 69, 0.05)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      // 4. Weightless Ambient Quanta with Fluid Repulsion
-      motes.forEach((m) => {
-        m.x += m.vx;
-        m.y += m.vy;
-
-        // Wrap around seamlessly
-        if (m.x < 0) m.x = width;
-        if (m.x > width) m.x = 0;
-        if (m.y < 0) m.y = height;
-        if (m.y > height) m.y = 0;
-
-        // Interactive elastic repulsion from cursor
-        if (hasMouse) {
-          const dx = mouse.x - m.x;
-          const dy = mouse.y - m.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 140) {
-            const force = (1 - dist / 140) * 2.2;
-            m.x -= (dx / dist) * force;
-            m.y -= (dy / dist) * force;
+        if (hasCursor) {
+          const dx = n.bx - mx;
+          const dy = n.by - my;
+          const dist = Math.hypot(dx, dy);
+          if (dist < radius && dist > 0.5) {
+            const falloff = 1 - dist / radius;
+            const eased = falloff * falloff;
+            const nx = dx / dist;
+            const ny = dy / dist;
+            // Repel radially + slight orbital swirl so it visibly parts around the mouse!
+            const push = eased * 42 * pointer.active;
+            const swirl = eased * 18 * pointer.active;
+            targetX += nx * push - ny * swirl;
+            targetY += ny * push + nx * swirl;
+            targetHeat = Math.min(1, eased * 1.35 * pointer.active);
           }
         }
 
-        // Draw ambient glowing mote
-        const pulse = 0.35 + 0.65 * Math.sin(time * 2 + m.pulseOffset);
+        for (let r = 0; r < ripples.length; r += 1) {
+          const rp = ripples[r];
+          const rdx = n.bx - rp.x;
+          const rdy = n.by - rp.y;
+          const rDist = Math.hypot(rdx, rdy);
+          const delta = Math.abs(rDist - rp.r);
+          if (delta < 55 && rDist > 0.5) {
+            const rf = (1 - delta / 55) * rp.alpha;
+            targetX += (rdx / rDist) * rf * 18;
+            targetY += (rdy / rDist) * rf * 18;
+            targetHeat = Math.max(targetHeat, rf * 0.95);
+          }
+        }
+
+        // Spring return
+        n.vx += (targetX - n.ox) * 0.16;
+        n.vy += (targetY - n.oy) * 0.16;
+        n.vx *= 0.74;
+        n.vy *= 0.74;
+        n.ox += n.vx;
+        n.oy += n.vy;
+        n.heat += (targetHeat - n.heat) * 0.22;
+        n.x = n.bx + n.ox;
+        n.y = n.by + n.oy;
+      }
+
+      // 2. Crisp magnetic cursor thermal halo
+      if (hasCursor) {
+        const halo = ctx.createRadialGradient(mx, my, 4, mx, my, radius);
+        halo.addColorStop(0, `rgba(255, 107, 43, ${(0.22 * pointer.active).toFixed(3)})`);
+        halo.addColorStop(0.4, `rgba(255, 59, 48, ${(0.09 * pointer.active).toFixed(3)})`);
+        halo.addColorStop(1, "rgba(255, 107, 43, 0)");
+        ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(m.x, m.y, m.radius, 0, Math.PI * 2);
-        ctx.fillStyle = m.color;
-        ctx.globalAlpha = pulse;
+        ctx.arc(mx, my, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. Draw spatial constellation edges (clean 1:1 wireframe, energized near mouse)
+      ctx.lineWidth = 1;
+      for (let i = 0; i < nodes.length; i += 1) {
+        const a = nodes[i];
+        if (a.x < -80 || a.x > width + 80 || a.y < -80 || a.y > height + 80) continue;
+
+        for (let j = i + 1; j < nodes.length; j += 1) {
+          const b = nodes[j];
+          const dx = a.x - b.x;
+          if (dx > maxConnectDist || dx < -maxConnectDist) continue;
+          const dy = a.y - b.y;
+          if (dy > maxConnectDist || dy < -maxConnectDist) continue;
+
+          const d = Math.hypot(dx, dy);
+          if (d > maxConnectDist) continue;
+
+          const prox = 1 - d / maxConnectDist;
+          const heat = Math.max(a.heat, b.heat);
+          const alpha = prox * (0.075 + heat * 0.48);
+          if (alpha < 0.025) continue;
+
+          const green = Math.round(78 + ((a.tone + b.tone) * 0.5) * 62 + heat * 75);
+          ctx.strokeStyle = `rgba(255, ${Math.min(210, green)}, 36, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+
+      // 4. Draw energized crisp circular nodes + pointer beams
+      for (let i = 0; i < nodes.length; i += 1) {
+        const n = nodes[i];
+        if (n.x < -20 || n.x > width + 20 || n.y < -20 || n.y > height + 20) continue;
+
+        const r = 1.3 + n.heat * 2.5;
+        const alpha = 0.14 + n.heat * 0.78;
+        ctx.fillStyle =
+          n.heat > 0.45
+            ? `rgba(255, 200, 110, ${alpha.toFixed(3)})`
+            : `rgba(255, 96, 48, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
         ctx.fill();
 
-        // Subtle halo for motes near cursor
-        if (hasMouse) {
-          const dx = mouse.x - m.x;
-          const dy = mouse.y - m.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 180) {
-            const auraAlpha = (1 - dist / 180) * 0.25;
-            ctx.beginPath();
-            ctx.arc(m.x, m.y, m.radius * 3, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(255, 122, 69, ${auraAlpha})`;
-            ctx.fill();
+        if (hasCursor && n.heat > 0.52) {
+          ctx.strokeStyle = `rgba(255, 165, 80, ${(n.heat * 0.28).toFixed(3)})`;
+          ctx.lineWidth = 0.85;
+          ctx.beginPath();
+          ctx.moveTo(n.x, n.y);
+          ctx.lineTo(mx, my);
+          ctx.stroke();
+        }
+      }
+
+      // 5. Expanding cursor shockwave rings
+      for (let i = 0; i < ripples.length; i += 1) {
+        const rp = ripples[i];
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, Math.max(1, rp.r), 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255, 122, 56, ${(rp.alpha * 0.45).toFixed(3)})`;
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+      }
+
+      // 6. Floating circular micro-embers (NO stretched streaks)
+      for (let i = 0; i < embers.length; i += 1) {
+        const e = embers[i];
+        e.vx += Math.sin(elapsed * 0.7 + i) * 0.012;
+        if (hasCursor) {
+          const dx = mx - e.x;
+          const dy = my - e.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 220 && d > 8) {
+            const f = (1 - d / 220) * 0.25 * pointer.active;
+            e.vx += (dx / d) * f * 0.5 - (dy / d) * f * 0.85;
+            e.vy += (dy / d) * f * 0.5 + (dx / d) * f * 0.85;
           }
         }
+        e.vx *= 0.96;
+        e.vy = e.vy * 0.96 - 0.014;
+        e.x += e.vx * 60 * dt;
+        e.y += e.vy * 60 * dt;
 
-        ctx.globalAlpha = 1;
-      });
+        if (e.y < -10) {
+          e.y = height + 10;
+          e.x = Math.random() * width;
+          e.vy = -0.35 - Math.random() * 0.4;
+        }
+        if (e.x < -10) e.x = width + 10;
+        if (e.x > width + 10) e.x = -10;
 
-      animationFrameId = requestAnimationFrame(render);
+        ctx.fillStyle =
+          e.tone === 0
+            ? `rgba(255, 107, 43, ${e.alpha})`
+            : e.tone === 1
+              ? `rgba(255, 59, 48, ${e.alpha})`
+              : `rgba(251, 191, 36, ${e.alpha})`;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      animationFrameId = window.requestAnimationFrame(renderFrame);
     };
 
-    render();
+    const scheduleFrame = () => {
+      if (!animationFrameId && isVisible) {
+        lastTime = performance.now();
+        animationFrameId = window.requestAnimationFrame(renderFrame);
+      }
+    };
+
+    const unobserve = observeElementVisibility(
+      canvas,
+      (visible) => {
+        isVisible = visible;
+        if (visible) {
+          scheduleFrame();
+        } else if (animationFrameId) {
+          window.cancelAnimationFrame(animationFrameId);
+          animationFrameId = 0;
+        }
+      },
+      "200px"
+    );
+
+    scheduleFrame();
 
     return () => {
-      window.removeEventListener("resize", resize);
-      window.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseleave", handleMouseLeave);
-      cancelAnimationFrame(animationFrameId);
+      unobserve();
+      if (animationFrameId) window.cancelAnimationFrame(animationFrameId);
+      if (resizeObserver) resizeObserver.disconnect();
+      window.removeEventListener("resize", buildScene);
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mousedown", onMouseDown);
+      document.removeEventListener("mouseleave", onMouseLeave);
     };
   }, []);
 
   return (
     <canvas
       ref={canvasRef}
-      className="absolute inset-0 w-full h-full pointer-events-none z-0"
+      className="w-full h-full block pointer-events-none"
+      style={{ opacity: 0.95 }}
     />
   );
 }

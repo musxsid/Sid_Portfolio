@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Component, useEffect } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
@@ -15,6 +15,38 @@ import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import CustomCursor from "./components/CustomCursor";
 import Chatbot from "./components/Chatbot";
+import ScrollProgressAndRail from "./components/ScrollProgressAndRail";
+
+class AppErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen bg-[#060404] text-white flex flex-col items-center justify-center p-6 text-center">
+          <h1 className="font-display text-3xl font-black mb-3">
+            Siddharth Shakyawal<span className="text-[#ff6b2b]">.</span>
+          </h1>
+          <p className="text-sm text-gray-400 mb-6 max-w-md">
+            Something unexpected happened while rendering this view. Refresh the page to continue.
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-6 py-2.5 rounded-full bg-white text-black font-bold text-xs cursor-pointer"
+          >
+            Reload Portfolio
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 export default function App() {
   const { scrollYProgress } = useScroll();
@@ -30,17 +62,16 @@ export default function App() {
     }
   }, []);
 
-  // Premium Butter-Smooth Inertia Scroll Engine (Lenis)
-  // Eliminates section-skipping momentum spikes and provides silky 60-120fps inter-section gliding
+  // Butter-smooth, consistent inertia scroll engine across all sections (Lenis)
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.2,
+      duration: 0.56,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 0.85, // Balanced wheel damping to prevent skipping across small sections
-      touchMultiplier: 1.2,
+      wheelMultiplier: 1.4,
+      touchMultiplier: 1.45,
       infinite: false,
     });
 
@@ -60,40 +91,43 @@ export default function App() {
     };
   }, []);
 
-  // Dynamic world-class color interpolation for the background across all sections
+  // Cohesive warm obsidian-ember backdrop progression across all sections
   const backgroundColor = useTransform(
     scrollYProgress,
     [0, 0.15, 0.3, 0.5, 0.7, 0.85, 1],
     [
-      "#000000", // Deep black (Hero)
-      "#080811", // Deep midnight (About)
-      "#0f0f15", // Very dark navy (Experience)
-      "#080b13", // Deep tech slate (Projects & GitHub Activity)
-      "#080b13", // Deep obsidian (Skills)
-      "#090d16", // Midnight navy (Newsletter)
-      "#000000", // Deep black (Contact/Footer)
+      "#060404", // Charred obsidian (Hero)
+      "#0b0605", // Warm deep espresso-obsidian (About)
+      "#0e0806", // Volcanic dark bronze (Experience)
+      "#080505", // Deep ember slate (Projects & GitHub Activity)
+      "#080505", // Warm obsidian (Skills)
+      "#0a0605", // Deep charred amber-black (Newsletter)
+      "#050404", // Pure obsidian (Contact/Footer)
     ]
   );
 
   return (
-    <motion.div 
-      style={{ backgroundColor }} 
-      className="relative min-h-screen text-white transition-colors duration-500"
-    >
-      <CustomCursor />
-      <Navbar />
-      <main className="perspective-container">
-        <Hero />
-        <About />
-        <Experience />
-        <Projects />
-        <GitHubContributions />
-        <Skills />
-        <Newsletter />
-        <Contact />
-      </main>
-      <Footer />
-      <Chatbot />
-    </motion.div>
+    <AppErrorBoundary>
+      <motion.div
+        style={{ backgroundColor }}
+        className="relative min-h-screen text-white"
+      >
+        <ScrollProgressAndRail />
+        <CustomCursor />
+        <Navbar />
+        <main className="relative">
+          <Hero />
+          <About />
+          <Experience />
+          <Projects />
+          <GitHubContributions />
+          <Skills />
+          <Newsletter />
+          <Contact />
+        </main>
+        <Footer />
+        <Chatbot />
+      </motion.div>
+    </AppErrorBoundary>
   );
 }

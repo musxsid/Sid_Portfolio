@@ -1,14 +1,19 @@
-import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useRef, lazy, Suspense, useMemo } from "react";
+import { motion, AnimatePresence, useInView } from "framer-motion";
 import { 
   Flame, 
   Trophy, 
   GitPullRequest, 
   ExternalLink,
-  Code2
+  Code2,
+  Grid2X2,
+  Box
 } from "lucide-react";
 import { portfolioApi } from "../services/api";
 import GitHubBackgroundCanvas from "./GitHubBackgroundCanvas";
+import { CountUpNumber, Scroll3DPerspective, TiltSpotlightCard } from "./InteractivePrimitives";
+
+const GitHub3DSkyline = lazy(() => import("./GitHub3DSkyline"));
 
 function GitHubIcon({ className = "w-4 h-4" }) {
   return (
@@ -23,7 +28,10 @@ export default function GitHubContributions() {
   const [repoCount, setRepoCount] = useState(13);
   const [hoveredDay, setHoveredDay] = useState(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
+  const [viewMode, setViewMode] = useState("2d"); // '2d' | '3d'
   const containerRef = useRef(null);
+  const matrixRef = useRef(null);
+  const matrixInView = useInView(matrixRef, { once: false, amount: 0.22 });
 
   useEffect(() => {
     let isMounted = true;
@@ -43,12 +51,15 @@ export default function GitHubContributions() {
   }, []);
 
   // Compute 52 columns (weeks) x 7 rows (days)
-  const weeks = [];
-  if (data && data.days) {
-    for (let i = 0; i < data.days.length; i += 7) {
-      weeks.push(data.days.slice(i, i + 7));
+  const weeks = useMemo(() => {
+    const cols = [];
+    if (data && data.days) {
+      for (let i = 0; i < data.days.length; i += 7) {
+        cols.push(data.days.slice(i, i + 7));
+      }
     }
-  }
+    return cols;
+  }, [data]);
 
   // Format date nicely e.g. "May 26th"
   const formatDate = (dateStr) => {
@@ -67,6 +78,25 @@ export default function GitHubContributions() {
     return `${month} ${day}${suffix}`;
   };
 
+  const updateClampedTooltip = (day, rawX, rawY, containerWidth) => {
+    const clampedX = Math.max(12, Math.min(containerWidth - 12, rawX));
+    const isNearRight = clampedX > containerWidth - 180;
+    const isNearLeft = clampedX < 160;
+
+    let alignX = "-50%";
+    let caretLeft = "50%";
+    if (isNearRight) {
+      alignX = "-100%";
+      caretLeft = "90%";
+    } else if (isNearLeft) {
+      alignX = "0%";
+      caretLeft = "10%";
+    }
+
+    setTooltipPos({ x: clampedX, y: rawY, alignX, caretLeft });
+    setHoveredDay(day);
+  };
+
   const handleMouseEnter = (day, e) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const containerRect = containerRef.current
@@ -75,29 +105,7 @@ export default function GitHubContributions() {
 
     const rawX = rect.left - containerRect.left + rect.width / 2;
     const rawY = rect.top - containerRect.top - 10;
-
-    // Smart horizontal edge detection so tooltip never gets cut off on edges
-    const isNearRight = rawX > containerRect.width - 160;
-    const isNearLeft = rawX < 140;
-
-    let alignX = "-50%";
-    let caretLeft = "50%";
-
-    if (isNearRight) {
-      alignX = "-90%";
-      caretLeft = "90%";
-    } else if (isNearLeft) {
-      alignX = "-10%";
-      caretLeft = "10%";
-    }
-
-    setTooltipPos({
-      x: rawX,
-      y: rawY,
-      alignX,
-      caretLeft,
-    });
-    setHoveredDay(day);
+    updateClampedTooltip(day, rawX, rawY, containerRect.width);
   };
 
   // APP THEME COLOR MAPPING: White baseline with Orange/Coral filled progress marks
@@ -117,15 +125,37 @@ export default function GitHubContributions() {
     }
   };
 
-  const monthLabels = [
-    "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"
-  ];
+  const handleSkylineHover = (day, clientX, clientY) => {
+    if (!day || !containerRef.current) {
+      setHoveredDay(null);
+      return;
+    }
+    const containerRect = containerRef.current.getBoundingClientRect();
+    const rawX = clientX - containerRect.left;
+    const rawY = clientY - containerRect.top - 14;
+    updateClampedTooltip(day, rawX, rawY, containerRect.width);
+  };
+
+  // Derive 12 chronological month labels dynamically from weeks data
+  const monthLabels = useMemo(() => {
+    if (!weeks.length) {
+      return ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"];
+    }
+    const seen = [];
+    weeks.forEach((week) => {
+      const firstDate = week[0]?.date;
+      if (!firstDate) return;
+      const label = new Date(firstDate).toLocaleString("en-US", { month: "short" });
+      if (seen[seen.length - 1] !== label) seen.push(label);
+    });
+    return seen.slice(-12);
+  }, [weeks]);
 
   return (
     <section 
       id="github" 
       aria-label="GitHub Engineering Activity"
-      className="relative min-h-screen py-24 md:py-32 w-full z-10 bg-[#070912] overflow-hidden flex flex-col justify-center"
+      className="relative min-h-screen py-24 md:py-32 w-full z-10 bg-[#070505] overflow-hidden flex flex-col justify-center"
     >
       {/* Interactive Git Telemetry & Specular Spotlight Canvas Background */}
       <div className="absolute inset-0 pointer-events-none [mask-image:linear-gradient(to_bottom,transparent_0%,black_10%,black_90%,transparent_100%)] z-0">
@@ -189,24 +219,55 @@ export default function GitHubContributions() {
         {/* ========================================================= */}
         {/* THE UNBOXED CONTRIBUTION MATRIX: White & Orange Theme     */}
         {/* ========================================================= */}
-        <motion.div 
+        <Scroll3DPerspective tiltX={7}>
+        <div 
           ref={containerRef} 
-          initial={{ opacity: 0, y: 35 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.15 }}
-          transition={{ duration: 0.65, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           className="relative py-8 select-none"
         >
           
-          {/* Top Status Bar: Contributions Count & Live Streak Tracker */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 gap-3">
-            <div className="flex items-center gap-3">
-              <span className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                {data?.totalContributions || 151} Contributions
+          {/* Top Status Bar: Contributions Count, 2D/3D Toggle & Live Streak Tracker */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between pb-6 gap-4">
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight tabular-nums">
+                <CountUpNumber value={data?.totalContributions || 151} /> Contributions
               </span>
-              <span className="text-xs font-sans px-3 py-1 rounded-full bg-accent-warm/15 text-accent-warm border border-accent-warm/30 font-semibold tracking-wide">
-                Past 52 Weeks
+              <span className="text-xs font-mono text-gray-400 tracking-wide">
+                / Past 52 Weeks
               </span>
+
+              {/* 2D Matrix / 3D WebGL Skyline Toggle */}
+              <div className="inline-flex items-center p-1 rounded-full bg-white/[0.04] border border-white/10">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewMode("2d");
+                    setHoveredDay(null);
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[0.7rem] font-mono uppercase tracking-wider transition-all cursor-pointer ${
+                    viewMode === "2d"
+                      ? "bg-accent-warm text-white font-bold shadow-[0_0_12px_rgba(255,107,43,0.45)]"
+                      : "text-gray-400 hover:text-white"
+                  }`}
+                >
+                  <Grid2X2 className="w-3 h-3" />
+                  <span>2D Matrix</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewMode("3d");
+                    setHoveredDay(null);
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[0.7rem] font-mono uppercase tracking-wider transition-all cursor-pointer ${
+                    viewMode === "3d"
+                      ? "bg-accent-warm text-white font-bold shadow-[0_0_12px_rgba(255,107,43,0.45)]"
+                      : "text-gray-400 hover:text-white"
+                  }`}
+                >
+                  <Box className="w-3 h-3" />
+                  <span>3D Skyline</span>
+                </button>
+              </div>
             </div>
 
             <div className="flex items-center gap-4 text-xs font-sans font-medium text-gray-400">
@@ -222,41 +283,80 @@ export default function GitHubContributions() {
             </div>
           </div>
 
-          {/* Calendar Grid Canvas (Scrollable on small screens) */}
-          <div className="relative overflow-x-auto pb-4 scrollbar-none">
+          {viewMode === "3d" ? (
+            <Suspense
+              fallback={
+                <div className="w-full h-[260px] sm:h-[320px] rounded-2xl border border-white/10 bg-[#080504]/80 flex items-center justify-center text-xs font-mono text-gray-400">
+                  Loading 3D Skyline...
+                </div>
+              }
+            >
+              <GitHub3DSkyline weeks={weeks} onHoverDay={handleSkylineHover} />
+            </Suspense>
+          ) : (
+          /* Calendar Grid Canvas (Scrollable on small screens) */
+          <div ref={matrixRef} className="relative overflow-x-auto pb-4 scrollbar-none touch-pan-x">
             <div className="min-w-[760px] max-w-full">
               
-              {/* Month Labels Along the Top */}
+              {/* Month Labels Appearing Left-to-Right */}
               <div className="flex justify-between pl-8 pr-2 pb-3 text-xs font-sans font-medium text-gray-400">
                 {monthLabels.map((m, idx) => (
-                  <span key={idx}>{m}</span>
+                  <motion.span
+                    key={idx}
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={matrixInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -12 }}
+                    transition={{ duration: 0.35, delay: idx * 0.045, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    {m}
+                  </motion.span>
                 ))}
               </div>
 
-              {/* Grid: Day Labels + 52 Weeks Columns */}
+              {/* Grid: Day Labels + 52 Weeks Columns Building Left-to-Right from Multiple Directions */}
               <div className="flex gap-2 items-center">
                 
                 {/* Day Labels Mon, Wed, Fri */}
-                <div className="flex flex-col justify-between py-1 text-[0.7rem] font-sans font-medium text-gray-400 w-7 shrink-0 h-[106px]">
+                <motion.div
+                  initial={{ opacity: 0, x: -16 }}
+                  animate={matrixInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -16 }}
+                  transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                  className="flex flex-col justify-between py-1 text-[0.7rem] font-sans font-medium text-gray-400 w-7 shrink-0 h-[106px]"
+                >
                   <span>Mon</span>
                   <span>Wed</span>
                   <span>Fri</span>
-                </div>
+                </motion.div>
 
-                {/* 52 Columns of White & Orange Squares */}
+                {/* 52 Columns Building Left-to-Right with Multi-Direction Cell Assembly */}
                 <div className="flex gap-[4px] flex-grow justify-between pr-4">
                   {weeks.map((week, wIdx) => (
                     <div key={wIdx} className="flex flex-col gap-[4px]">
-                      {week.map((day, dIdx) => (
-                        <div
-                          key={dIdx}
-                          onMouseEnter={(e) => handleMouseEnter(day, e)}
-                          onMouseLeave={() => setHoveredDay(null)}
-                          className={`w-3.5 h-3.5 rounded-[3px] cursor-pointer transition-transform duration-150 hover:scale-135 hover:z-20 ${getLevelColor(
-                            day.level
-                          )}`}
-                        />
-                      ))}
+                      {week.map((day, dIdx) => {
+                        const dirIdx = (wIdx + dIdx) % 4;
+                        const initX = dirIdx === 0 ? -14 : dirIdx === 1 ? 10 : dirIdx === 2 ? -8 : 0;
+                        const initY = dirIdx === 0 ? 0 : dirIdx === 1 ? -14 : dirIdx === 2 ? 14 : -10;
+                        return (
+                          <motion.div
+                            key={dIdx}
+                            initial={{ opacity: 0, scale: 0.25, x: initX, y: initY }}
+                            animate={
+                              matrixInView
+                                ? { opacity: 1, scale: 1, x: 0, y: 0 }
+                                : { opacity: 0, scale: 0.25, x: initX, y: initY }
+                            }
+                            transition={{
+                              duration: 0.38,
+                              delay: Math.min(1.35, wIdx * 0.02 + dIdx * 0.015),
+                              ease: [0.16, 1, 0.3, 1],
+                            }}
+                            onMouseEnter={(e) => handleMouseEnter(day, e)}
+                            onMouseLeave={() => setHoveredDay(null)}
+                            className={`w-3.5 h-3.5 rounded-[3px] cursor-pointer transition-transform duration-150 hover:scale-135 hover:z-20 ${getLevelColor(
+                              day.level
+                            )}`}
+                          />
+                        );
+                      })}
                     </div>
                   ))}
                 </div>
@@ -265,35 +365,40 @@ export default function GitHubContributions() {
 
             </div>
           </div>
+          )}
 
           {/* Interactive Floating Tooltip (Rendered outside scroll container to prevent edge clipping) */}
           <AnimatePresence>
             {hoveredDay && (
-              <motion.div
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 5 }}
-                transition={{ duration: 0.15 }}
+              <div
                 style={{
                   left: `${tooltipPos.x}px`,
                   top: `${tooltipPos.y}px`,
                   transform: `translate(${tooltipPos.alignX || "-50%"}, -100%)`,
                 }}
-                className="absolute pointer-events-none z-50 px-3.5 py-2 rounded-xl bg-black/95 border border-white/20 text-white text-xs font-sans font-medium shadow-[0_10px_25px_rgba(0,0,0,0.85)] backdrop-blur-xl whitespace-nowrap"
+                className="absolute pointer-events-none z-50"
               >
-                {hoveredDay.count === 0 ? (
-                  <span>No contributions on {formatDate(hoveredDay.date)}.</span>
-                ) : (
-                  <span>
-                    <strong className="text-accent-warm font-bold">{hoveredDay.count} contribution{hoveredDay.count > 1 ? "s" : ""}</strong> on {formatDate(hoveredDay.date)}.
-                  </span>
-                )}
-                {/* Tooltip downward caret aligned with hover target */}
-                <div 
-                  className="absolute top-full -mt-[1px] border-solid border-t-black/95 border-t-4 border-x-transparent border-x-4 border-b-0 -translate-x-1/2" 
-                  style={{ left: tooltipPos.caretLeft || "50%" }}
-                />
-              </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 5 }}
+                  transition={{ duration: 0.15 }}
+                  className="relative px-3.5 py-2 rounded-xl bg-black/95 border border-white/20 text-white text-xs font-sans font-medium shadow-[0_10px_25px_rgba(0,0,0,0.85)] backdrop-blur-xl whitespace-nowrap"
+                >
+                  {hoveredDay.count === 0 ? (
+                    <span>No contributions on {formatDate(hoveredDay.date)}.</span>
+                  ) : (
+                    <span>
+                      <strong className="text-accent-warm font-bold">{hoveredDay.count} contribution{hoveredDay.count > 1 ? "s" : ""}</strong> on {formatDate(hoveredDay.date)}.
+                    </span>
+                  )}
+                  {/* Tooltip downward caret aligned with hover target */}
+                  <div 
+                    className="absolute top-full -mt-[1px] border-solid border-t-black/95 border-t-4 border-x-transparent border-x-4 border-b-0 -translate-x-1/2" 
+                    style={{ left: tooltipPos.caretLeft || "50%" }}
+                  />
+                </motion.div>
+              </div>
             )}
           </AnimatePresence>
 
@@ -316,14 +421,12 @@ export default function GitHubContributions() {
             </div>
           </div>
 
-        </motion.div>
+        </div>
+        </Scroll3DPerspective>
 
-        {/* ========================================================= */}
-        {/* RECRUITER ARCHITECTURAL DOSSIER (OUT OF SQUARE DIVS!)     */}
-        {/* Spacious, unboxed layout on a clean architectural grid    */}
-        {/* ========================================================= */}
+        {/* ENGINEERING OVERVIEW */}
         <motion.section 
-          aria-label="Recruiter Key Engineering Metrics" 
+          aria-label="Engineering Overview" 
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
@@ -331,33 +434,28 @@ export default function GitHubContributions() {
           className="pt-12 mt-6 border-t border-white/10"
         >
           <div className="mb-8">
-            <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center gap-3">
-              <span>Recruiter Overview</span>
-              <span className="text-xs font-sans font-semibold tracking-wide px-2.5 py-0.5 rounded-full bg-white/10 text-gray-300 border border-white/15">
-                Technical Highlights
-              </span>
+            <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+              Overview<span className="text-accent-warm">.</span>
             </h3>
           </div>
 
           {/* 4 Unboxed Metric Pillars with Interactive Scroll and Hover Motion */}
+          <Scroll3DPerspective tiltX={6}>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10 pt-4">
             
             {/* Pillar 1: Repositories & Architecture */}
-            <motion.div 
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.08, ease: "easeOut" }}
-              whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              className="flex flex-col relative group cursor-default"
+            <TiltSpotlightCard
+              maxTilt={5}
+              glowRadius={220}
+              className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.07] hover:border-accent-warm/35 transition-colors flex flex-col relative group cursor-default"
             >
               <div className="flex items-center gap-3 mb-2">
-                <div className="p-2.5 rounded-xl bg-accent-warm/15 text-accent-warm border border-accent-warm/30 group-hover:scale-105 group-hover:shadow-[0_0_15px_rgba(255,122,69,0.35)] transition-all duration-300">
+                <div className="p-2.5 rounded-xl bg-white/[0.05] text-accent-warm border border-white/12 group-hover:scale-105 group-hover:border-white/25 transition-all duration-300">
                   <GitPullRequest className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="font-display text-2xl sm:text-3xl font-black text-white group-hover:text-accent-warm transition-colors">
-                    {repoCount}+
+                  <p className="font-display text-2xl sm:text-3xl font-black text-white group-hover:text-accent-warm transition-colors tabular-nums">
+                    <CountUpNumber value={repoCount} />+
                   </p>
                   <p className="text-xs font-sans font-semibold text-gray-400 uppercase tracking-wider">
                     Repositories Built
@@ -367,24 +465,21 @@ export default function GitHubContributions() {
               <p className="text-xs text-gray-400 mt-2 leading-relaxed font-light">
                 Distributed SaaS, local LLM orchestration pipelines, audio streaming engines, and JWT microservices.
               </p>
-            </motion.div>
+            </TiltSpotlightCard>
 
             {/* Pillar 2: Annual Commit Output */}
-            <motion.div 
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.16, ease: "easeOut" }}
-              whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              className="flex flex-col relative group cursor-default"
+            <TiltSpotlightCard
+              maxTilt={5}
+              glowRadius={220}
+              className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.07] hover:border-amber-400/35 transition-colors flex flex-col relative group cursor-default"
             >
               <div className="flex items-center gap-3 mb-2">
-                <div className="p-2.5 rounded-xl bg-amber-400/15 text-amber-300 border border-amber-400/30 group-hover:scale-105 group-hover:shadow-[0_0_15px_rgba(251,191,36,0.35)] transition-all duration-300">
+                <div className="p-2.5 rounded-xl bg-white/[0.05] text-amber-300 border border-white/12 group-hover:scale-105 group-hover:border-white/25 transition-all duration-300">
                   <Flame className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="font-display text-2xl sm:text-3xl font-black text-white group-hover:text-amber-300 transition-colors">
-                    {data?.totalContributions || 151}+
+                  <p className="font-display text-2xl sm:text-3xl font-black text-white group-hover:text-amber-300 transition-colors tabular-nums">
+                    <CountUpNumber value={data?.totalContributions || 151} />+
                   </p>
                   <p className="text-xs font-sans font-semibold text-gray-400 uppercase tracking-wider">
                     Annual Commits
@@ -394,24 +489,21 @@ export default function GitHubContributions() {
               <p className="text-xs text-gray-400 mt-2 leading-relaxed font-light">
                 Continuous delivery cadence with clean atomic commits, semantic versioning, and rigorous documentation.
               </p>
-            </motion.div>
+            </TiltSpotlightCard>
 
             {/* Pillar 3: Engineering Consistency */}
-            <motion.div 
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.24, ease: "easeOut" }}
-              whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              className="flex flex-col relative group cursor-default"
+            <TiltSpotlightCard
+              maxTilt={5}
+              glowRadius={220}
+              className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.07] hover:border-accent-warm/35 transition-colors flex flex-col relative group cursor-default"
             >
               <div className="flex items-center gap-3 mb-2">
-                <div className="p-2.5 rounded-xl bg-accent-warm/15 text-accent-warm border border-accent-warm/30 group-hover:scale-105 group-hover:shadow-[0_0_15px_rgba(255,122,69,0.35)] transition-all duration-300">
+                <div className="p-2.5 rounded-xl bg-white/[0.05] text-accent-warm border border-white/12 group-hover:scale-105 group-hover:border-white/25 transition-all duration-300">
                   <Trophy className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="font-display text-2xl sm:text-3xl font-black text-white group-hover:text-accent-warm transition-colors">
-                    14 Days
+                  <p className="font-display text-2xl sm:text-3xl font-black text-white group-hover:text-accent-warm transition-colors tabular-nums">
+                    <CountUpNumber value={data?.longestStreak || 14} /> Days
                   </p>
                   <p className="text-xs font-sans font-semibold text-gray-400 uppercase tracking-wider">
                     Longest Streak
@@ -421,24 +513,21 @@ export default function GitHubContributions() {
               <p className="text-xs text-gray-400 mt-2 leading-relaxed font-light">
                 Demonstrated stamina in iterative software sprints, feature delivery, bug isolation, and code refactoring.
               </p>
-            </motion.div>
+            </TiltSpotlightCard>
 
             {/* Pillar 4: Polyglot Technology Stack */}
-            <motion.div 
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.32, ease: "easeOut" }}
-              whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              className="flex flex-col relative group cursor-default"
+            <TiltSpotlightCard
+              maxTilt={5}
+              glowRadius={220}
+              className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.07] hover:border-accent-warm/35 transition-colors flex flex-col relative group cursor-default"
             >
               <div className="flex items-center gap-3 mb-2">
-                <div className="p-2.5 rounded-xl bg-accent-warm/15 text-accent-warm border border-accent-warm/30 group-hover:scale-105 group-hover:shadow-[0_0_15px_rgba(255,122,69,0.35)] transition-all duration-300">
+                <div className="p-2.5 rounded-xl bg-white/[0.05] text-accent-warm border border-white/12 group-hover:scale-105 group-hover:border-white/25 transition-all duration-300">
                   <Code2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="font-display text-2xl sm:text-3xl font-black text-white group-hover:text-accent-warm transition-colors">
-                    5 Stacks
+                  <p className="font-display text-2xl sm:text-3xl font-black text-white group-hover:text-accent-warm transition-colors tabular-nums">
+                    <CountUpNumber value={5} /> Stacks
                   </p>
                   <p className="text-xs font-sans font-semibold text-gray-400 uppercase tracking-wider">
                     Polyglot Runtimes
@@ -448,9 +537,10 @@ export default function GitHubContributions() {
               <p className="text-xs text-gray-400 mt-2 leading-relaxed font-light">
                 Java (Spring Boot), JavaScript/TypeScript (React 19), Go, Python, and C# (.NET Core).
               </p>
-            </motion.div>
+            </TiltSpotlightCard>
 
           </div>
+          </Scroll3DPerspective>
         </motion.section>
 
       </div>

@@ -8,7 +8,7 @@ function AnimatedLetter({ letter, index, total, scrollYProgress }) {
   const color = useTransform(
     scrollYProgress,
     [start, end],
-    ["#ffffff", "#e55a28"] // White to Warm Accent Orange
+    ["#ffffff", "#ff6b2b"] // White to Warm Ember Orange
   );
 
   return <motion.span style={{ color }}>{letter}</motion.span>;
@@ -23,7 +23,7 @@ export default function AnimatedHeading({ text, scrollYProgress, className }) {
   const periodColor = useTransform(
     scrollYProgress, 
     [0.4, 0.55], 
-    ["#e55a28", "#ffffff"]
+    ["#ff6b2b", "#ffffff"]
   );
 
   return (

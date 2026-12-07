@@ -8,6 +8,8 @@ import {
   ShieldCheck, 
   ExternalLink
 } from "lucide-react";
+import Skills3DCore from "./Skills3DCore";
+import { TiltSpotlightCard } from "./InteractivePrimitives";
 
 // ============================================================================
 // AUTHENTIC ENGINEERING ARSENAL DATA (100% Grounded in Siddharth's Resume)
@@ -74,9 +76,9 @@ const ARSENAL_CATEGORIES = [
     num: "02",
     indexLabel: "02 // 04",
     title: "Applied AI & Structured RAG",
-    domain: "LLM Orchestration & Telemetry",
+    domain: "LLM Workflows & Analytics",
     statusBadge: "Grounded in Resume",
-    tagline: "Deterministic local inference, hallucination-free RAG pipelines, and automated repository health telemetry.",
+    tagline: "Fast local inference, reliable RAG pipelines, and live repository health scoring.",
     icon: Brain,
     roman: "II",
     angle: 90,
@@ -108,7 +110,7 @@ const ARSENAL_CATEGORIES = [
         project: "Supervisor Feedback Analyzer",
         url: "https://github.com/musxsid/supervisor-feedback-analyzer",
         tags: ["Ollama", "Llama 3.2", "FastAPI"],
-        text: "Deterministic workplace analytics parsing unstructured reviews via local Llama 3.2 on Ollama with strict JSON schema enforcement."
+        text: "Automated workplace analytics parsing reviews via local Llama 3.2 on Ollama with strict JSON schema validation."
       },
       {
         project: "DocuVault",
@@ -257,11 +259,11 @@ function AnimatedSkillLetter({ char, i, total, scrollYProgress, activeColor }) {
   );
 }
 
-function SequentialHeading({ text, scrollYProgress, activeColor }) {
+function SequentialHeading({ text, scrollYProgress, activeColor, className = "" }) {
   const letters = Array.from(text);
 
   return (
-    <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white flex items-center justify-center">
+    <h2 className={`font-display text-4xl sm:text-5xl lg:text-5xl xl:text-6xl font-black tracking-tight text-white flex items-center ${className}`}>
       {letters.map((char, i) => (
         <AnimatedSkillLetter
           key={i}
@@ -366,19 +368,10 @@ function KineticChronometerWheel({
         ))}
       </motion.div>
 
-      {/* 3. Stationary Center Reactor Core */}
-      <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#080a14] border-2 border-white/15 shadow-[0_0_35px_rgba(0,0,0,0.9)] flex flex-col items-center justify-center z-20 pointer-events-none">
+      {/* 3. Stationary Center 3D Gyroscope Reactor Core */}
+      <div className="relative w-26 h-26 sm:w-30 sm:h-30 rounded-full bg-[#080605] border-2 border-white/15 shadow-[0_0_35px_rgba(0,0,0,0.9),0_0_25px_rgba(255,107,43,0.18)] flex items-center justify-center z-20 pointer-events-none">
         <div className="absolute inset-2 rounded-full border border-dashed border-white/15" />
-        <motion.div
-          style={{ backgroundColor: activeColor, boxShadow: activeShadow }}
-          className="w-3.5 h-3.5 rounded-full transition-colors duration-300 mb-1"
-        />
-        <span className="text-[0.62rem] font-mono font-black tracking-widest text-white/90">
-          ARSENAL
-        </span>
-        <span className="text-[0.52rem] font-mono font-bold tracking-wider text-accent-warm">
-          STATION 0{activeIndex + 1}
-        </span>
+        <Skills3DCore activeIndex={activeIndex} />
       </div>
 
       {/* 4. Stationary Docking Reticle at 3 o'clock (Zero protruding obstruction) */}
@@ -406,25 +399,26 @@ function KineticChronometerWheel({
 function UnboxedSkillDossier({ category }) {
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.90, y: 18 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.94, y: -14, transition: { duration: 0.1, ease: "easeOut" } }}
+      initial={{ opacity: 0, scale: 0.92, y: 18, rotateX: 8 }}
+      animate={{ opacity: 1, scale: 1, y: 0, rotateX: 0 }}
+      exit={{ opacity: 0, scale: 0.94, y: -14, rotateX: -6, transition: { duration: 0.12, ease: "easeOut" } }}
       transition={{
         type: "spring",
-        stiffness: 480,
-        damping: 24,
+        stiffness: 460,
+        damping: 25,
         mass: 0.75,
       }}
+      style={{ transformPerspective: 1200 }}
       className="relative w-full max-w-3xl select-none"
     >
-      {/* 1. Header Bar: System Station Tag */}
+      {/* 1. Header Index (Clean borderless typography, no light-orange badge box) */}
       <motion.div 
         initial={{ opacity: 0, y: -8, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ type: "spring", stiffness: 500, damping: 22, delay: 0.02 }}
         className="flex items-center pb-2.5 border-b border-white/10 mb-3"
       >
-        <span className="font-mono text-xs font-bold tracking-widest text-accent-warm bg-accent-warm/15 border border-accent-warm/30 px-2.5 py-0.5 rounded-md shadow-[0_0_12px_rgba(255,122,69,0.25)]">
+        <span className="font-mono text-xs font-bold tracking-[0.22em] text-accent-warm">
           {category.indexLabel}
         </span>
       </motion.div>
@@ -477,7 +471,7 @@ function UnboxedSkillDossier({ category }) {
             </div>
           </motion.div>
 
-          {/* Frameworks & Production Engines */}
+          {/* Frameworks & Production Engines (Clean executive obsidian chips, no light-orange tint boxes) */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -497,7 +491,7 @@ function UnboxedSkillDossier({ category }) {
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ type: "spring", stiffness: 500, damping: 20, delay: 0.11 + idx * 0.02 }}
                   whileHover={{ scale: 1.08 }}
-                  className="px-2.5 py-1 text-xs font-sans font-bold rounded-lg bg-accent-warm/10 border border-accent-warm/30 text-accent-warm shadow-[0_0_10px_rgba(255,122,69,0.1)] hover:bg-accent-warm/20 transition-colors cursor-default"
+                  className="px-2.5 py-1 text-xs font-sans font-semibold rounded-lg bg-white/[0.05] border border-white/12 text-white hover:border-white/30 hover:bg-white/[0.09] transition-colors cursor-default"
                 >
                   {item}
                 </motion.span>
@@ -530,12 +524,12 @@ function UnboxedSkillDossier({ category }) {
           </motion.div>
         </div>
 
-        {/* RIGHT COLUMN: Production Evidence & Codebase Implementations (7 cols) */}
+        {/* RIGHT COLUMN: Shipped Projects (7 cols) */}
         <div className="lg:col-span-7 space-y-2.5">
           <div className="flex items-center mb-1">
             <span className="font-sans text-[0.68rem] font-bold tracking-wider uppercase text-gray-400 flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-accent-warm" />
-              <span>Production Evidence in Repositories</span>
+              <span>Applied In</span>
             </span>
           </div>
 
@@ -581,25 +575,6 @@ function UnboxedSkillDossier({ category }) {
         </div>
 
       </div>
-
-      {/* 4. Bottom Specs Footer (4-Column Balanced Telemetry Gauge Strip) */}
-      <motion.div 
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: "spring", stiffness: 450, damping: 22, delay: 0.18 }}
-        className="pt-3 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-3"
-      >
-        {category.stats.map((s, idx) => (
-          <div key={idx} className="flex flex-col">
-            <span className="font-display text-sm sm:text-base font-extrabold text-white tracking-tight">
-              {s.value}
-            </span>
-            <span className="text-[0.64rem] font-mono uppercase tracking-wider text-gray-400 mt-0.5">
-              {s.label}
-            </span>
-          </div>
-        ))}
-      </motion.div>
     </motion.div>
   );
 }
@@ -618,8 +593,9 @@ export default function Skills() {
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 90,
-    damping: 24,
+    stiffness: 185,
+    damping: 28,
+    mass: 0.32,
     restDelta: 0.0005,
   });
 
@@ -666,45 +642,65 @@ export default function Skills() {
     });
   };
 
-  // Continuous, silky smooth rotor rotation matching the 4 stations
+  // Continuous, silky smooth rotor rotation matching the 4 stations + 3D perspective pitch
   const dialRotation = useTransform(
     smoothProgress,
     [0.0, 0.33, 0.66, 1.0],
     [0, -90, -180, -270]
   );
+  const wheelRotateY = useTransform(smoothProgress, [0, 0.5, 1], [-12, 4, -10]);
+  const wheelRotateX = useTransform(smoothProgress, [0, 0.5, 1], [10, 0, -10]);
 
-  const headingY = useTransform(smoothProgress, [0, 0.15], ["10vh", "3vh"]);
+  const headingY = useTransform(smoothProgress, [0, 0.15], ["0.5rem", "0rem"]);
 
-  // Themed background opacity & subtle palette shifts matching our app theme
+  // Gemini-inspired multi-color dark aurora palette morphing smoothly as the Chronometer spins
   const bgOpacity = useTransform(smoothProgress, [0, 0.08, 0.92, 1.0], [0, 1, 1, 0]);
   const bgColor = useTransform(
     smoothProgress,
-    [0, 0.35, 0.65, 1],
-    ["#090c16", "#080b13", "#070a12", "#090c16"]
+    [0, 0.33, 0.66, 1],
+    ["#090505", "#05070e", "#09050d", "#050a09"]
   );
 
-  // Active Glow Colors for Dial Center & Pointer (Warm Coral & Amber Theme)
+  // Primary, Secondary & Accent aurora streams (Coral Ember -> Gemini Cobalt -> Violet Rose -> Teal Emerald -> Solar Amber)
+  const auroraColorA = useTransform(
+    smoothProgress,
+    [0, 0.28, 0.58, 0.85, 1],
+    ["#ff6b2b", "#4f46e5", "#9333ea", "#0d9488", "#ff7a45"]
+  );
+  const auroraColorB = useTransform(
+    smoothProgress,
+    [0, 0.28, 0.58, 0.85, 1],
+    ["#f59e0b", "#06b6d4", "#ec4899", "#3b82f6", "#fbbf24"]
+  );
+  const auroraColorC = useTransform(
+    smoothProgress,
+    [0, 0.33, 0.66, 1],
+    ["#ea580c", "#6366f1", "#c026d3", "#10b981"]
+  );
+
+  // Active Glow Colors for Headline Dot & Reticle synchronized smoothly with spin
   const activeColor = useTransform(
     smoothProgress,
-    [0, 0.35, 0.65, 1],
-    ["#ff7a45", "#f59e0b", "#ff7a45", "#fbbf24"]
+    [0, 0.33, 0.66, 1],
+    ["#ff7a45", "#60a5fa", "#c084fc", "#2dd4bf"]
   );
   const activeShadow = useTransform(
     smoothProgress,
-    [0, 0.35, 0.65, 1],
+    [0, 0.33, 0.66, 1],
     [
-      "0px 0px 24px rgba(255,122,69,0.7)",
-      "0px 0px 24px rgba(245,158,11,0.7)",
-      "0px 0px 24px rgba(255,122,69,0.7)",
-      "0px 0px 24px rgba(251,191,36,0.7)",
+      "0px 0px 26px rgba(255,122,69,0.7)",
+      "0px 0px 26px rgba(96,165,250,0.7)",
+      "0px 0px 26px rgba(192,132,252,0.7)",
+      "0px 0px 26px rgba(45,212,191,0.7)",
     ]
   );
 
-  // Scroll-interactive fluid background orbs
-  const orb1Y = useTransform(smoothProgress, [0, 1], ["-15vh", "75vh"]);
-  const orb2Y = useTransform(smoothProgress, [0, 1], ["75vh", "-15vh"]);
-  const orb1X = useTransform(smoothProgress, [0, 1], ["-10vw", "45vw"]);
-  const orb2X = useTransform(smoothProgress, [0, 1], ["75vw", "25vw"]);
+  // Orbiting ambient aurora motion across scroll range
+  const orb1Y = useTransform(smoothProgress, [0, 1], ["-12vh", "68vh"]);
+  const orb2Y = useTransform(smoothProgress, [0, 1], ["68vh", "-14vh"]);
+  const orb1X = useTransform(smoothProgress, [0, 1], ["-8vw", "52vw"]);
+  const orb2X = useTransform(smoothProgress, [0, 1], ["72vw", "14vw"]);
+  const haloRotate = useTransform(smoothProgress, [0, 1], [0, 180]);
 
   const activeCategory = ARSENAL_CATEGORIES[activeCategoryIdx] || ARSENAL_CATEGORIES[0];
 
@@ -713,53 +709,101 @@ export default function Skills() {
       ref={containerRef}
       id="skills"
       aria-label="Engineering Arsenal and Verified Technical Skills"
-      className="relative h-[420vh] w-full z-10 bg-[#080b13]"
+      className="relative h-[340vh] w-full z-10 bg-[#080505]"
     >
-      <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col items-center justify-start">
+      <div className="sticky top-0 h-[100dvh] w-full overflow-hidden flex flex-col items-center justify-start pt-16 sm:pt-20 lg:pt-8 pb-4 px-4 sm:px-10 lg:px-16">
         
-        {/* 1. Fluid Background with scroll-interactive ambient blurs */}
+        {/* 1. Gemini Multi-Color Fluid Aurora Background */}
         <motion.div
           style={{ opacity: bgOpacity, backgroundColor: bgColor }}
-          className="absolute inset-0 z-0 pointer-events-none"
+          className="absolute inset-0 z-0 pointer-events-none [mask-image:linear-gradient(to_bottom,transparent_0%,black_8%,black_92%,transparent_100%)]"
         >
+          {/* Rotating Conic Gemini Aurora Core (GPU radial gradient mask avoids blur-[160px] composite cost) */}
           <motion.div
-            style={{ y: orb1Y, x: orb1X, backgroundColor: activeColor }}
-            className="absolute w-[55vw] h-[55vw] rounded-full blur-[170px] opacity-25 mix-blend-screen transition-colors duration-700"
+            style={{ rotate: haloRotate, willChange: "transform" }}
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[82vw] h-[82vw] max-w-[960px] max-h-[960px] rounded-full opacity-20 mix-blend-screen [mask-image:radial-gradient(circle,black_18%,transparent_68%)]"
+          >
+            <div
+              className="w-full h-full rounded-full"
+              style={{
+                background:
+                  "conic-gradient(from 0deg, #ff6b2b, #4f46e5, #06b6d4, #a855f7, #ec4899, #10b981, #fbbf24, #ff6b2b)",
+              }}
+            />
+          </motion.div>
+
+          {/* Primary Chromatic Nebula Orb */}
+          <motion.div
+            style={{ y: orb1Y, x: orb1X, backgroundColor: auroraColorA, willChange: "transform" }}
+            className="absolute w-[56vw] h-[56vw] rounded-full opacity-28 mix-blend-screen [mask-image:radial-gradient(circle,black_12%,transparent_66%)]"
           />
+          {/* Secondary Chromatic Counter-Orb */}
           <motion.div
-            style={{ y: orb2Y, x: orb2X, backgroundColor: activeColor }}
-            className="absolute w-[65vw] h-[65vw] rounded-full blur-[160px] opacity-15 mix-blend-screen transition-colors duration-700"
+            style={{ y: orb2Y, x: orb2X, backgroundColor: auroraColorB, willChange: "transform" }}
+            className="absolute w-[60vw] h-[60vw] rounded-full opacity-24 mix-blend-screen [mask-image:radial-gradient(circle,black_12%,transparent_66%)]"
+          />
+          {/* Atmospheric Veil Highlight Behind Right Dossier */}
+          <motion.div
+            style={{ backgroundColor: auroraColorC }}
+            className="absolute right-[4%] bottom-[8%] w-[48vw] h-[48vw] rounded-full opacity-16 mix-blend-screen [mask-image:radial-gradient(circle,black_10%,transparent_66%)]"
           />
         </motion.div>
 
-        {/* 2. Top Header Zone: Clean Heading */}
+        {/* 2. Mobile / Tablet Heading (Centered safely below floating top Navbar) */}
         <motion.div
           style={{ y: headingY }}
-          className="absolute top-0 z-40 flex flex-col items-center justify-center w-full px-4 text-center mt-6 pointer-events-none"
+          className="lg:hidden relative z-40 shrink-0 flex flex-col items-center justify-center w-full text-center mb-1 sm:mb-2 pointer-events-none"
         >
           <SequentialHeading
             text="Arsenal."
             scrollYProgress={smoothProgress}
             activeColor={activeColor}
+            className="justify-center"
           />
         </motion.div>
 
-        {/* 3. Main Stage: Left Chronometer Dial & Right Dossier with Generous Breathing Space (gap-10 to gap-20) */}
-        <div className="absolute top-[12vh] bottom-2 w-full flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-14 xl:gap-20 z-20 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto left-0 right-0">
+        {/* 3. Main Stage: Left Chronometer Dial & Right Dossier (Desktop Arsenal Heading in marked space above 01//04) */}
+        <div className="relative flex-1 min-h-0 w-full max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-start lg:justify-center gap-2 sm:gap-5 lg:gap-14 xl:gap-20 z-20 lg:pt-10">
           
-          {/* LEFT SIDE: Aerospace HUD Chronometer Dial (Preserved, no collision) */}
-          <div className="shrink-0 flex items-center justify-center relative w-[340px] sm:w-[390px] lg:w-[410px]">
-            <KineticChronometerWheel
-              dialRotation={dialRotation}
-              activeIndex={activeCategoryIdx}
-              activeColor={activeColor}
-              activeShadow={activeShadow}
-              onSelectCategory={scrollToCategory}
-            />
-          </div>
+          {/* LEFT SIDE: Aerospace 3D Tilt HUD Chronometer Dial */}
+          <motion.div
+            style={{
+              rotateX: wheelRotateX,
+              rotateY: wheelRotateY,
+              transformPerspective: 1200,
+              willChange: "transform",
+            }}
+            className="shrink-0"
+          >
+            <TiltSpotlightCard
+              maxTilt={6}
+              glowRadius={280}
+              className="shrink-0 flex items-center justify-center relative w-[340px] sm:w-[390px] lg:w-[410px] scale-[0.58] sm:scale-[0.82] lg:scale-100 -my-12 sm:-my-4 lg:my-0 rounded-full"
+            >
+              <KineticChronometerWheel
+                dialRotation={dialRotation}
+                activeIndex={activeCategoryIdx}
+                activeColor={activeColor}
+                activeShadow={activeShadow}
+                onSelectCategory={scrollToCategory}
+              />
+            </TiltSpotlightCard>
+          </motion.div>
 
-          {/* RIGHT SIDE: Spacious Unboxed Architectural Dossier with Poppy Micro-Spring Animation */}
-          <div className="flex-1 w-full min-w-0 min-h-[58vh] lg:h-full relative flex items-center justify-center lg:justify-start">
+          {/* RIGHT SIDE: Desktop Heading tucked into marked area right above Dossier */}
+          <div className="flex-1 w-full min-w-0 min-h-0 lg:h-full relative flex flex-col items-center lg:items-start justify-start lg:justify-center overflow-y-auto lg:overflow-visible pb-6 lg:pb-0">
+            <motion.div
+              style={{ y: headingY }}
+              className="hidden lg:block mb-4 pointer-events-none"
+            >
+              <SequentialHeading
+                text="Arsenal."
+                scrollYProgress={smoothProgress}
+                activeColor={activeColor}
+                className="justify-start"
+              />
+            </motion.div>
+
             <AnimatePresence mode="wait">
               <UnboxedSkillDossier
                 key={activeCategory.id}

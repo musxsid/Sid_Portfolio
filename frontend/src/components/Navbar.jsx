@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Download, Menu, X } from "lucide-react";
+import { Download, Menu, X, Command } from "lucide-react";
 import { portfolioApi } from "../services/api";
+import CommandPalette from "./CommandPalette";
 
 const navLinks = [
   { label: "About Me", href: "#about" },
@@ -17,8 +18,25 @@ export default function Navbar() {
   const [isVisible, setIsVisible] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [resumeUrl, setResumeUrl] = useState("/resume/Siddharth_Shakyawal_Resume.pdf");
   const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsPaletteOpen((prev) => !prev);
+      }
+    };
+    const onOpenPalette = () => setIsPaletteOpen(true);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("sid:open-palette", onOpenPalette);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("sid:open-palette", onOpenPalette);
+    };
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -132,19 +150,29 @@ export default function Navbar() {
             </a>
 
             {/* Desktop Links */}
-            <div className="hidden md:flex items-center gap-8">
-              <div className="flex items-center gap-8">
+            <div className="hidden md:flex items-center gap-6 lg:gap-8">
+              <div className="flex items-center gap-5 lg:gap-8">
                 {navLinks.map((link) => (
                   <a
                     key={link.label}
                     href={link.href}
                     onClick={(e) => handleScrollTo(e, link.href)}
-                    className="text-[0.95rem] font-bold text-gray-300 hover:text-white transition-colors duration-300"
+                    className="text-[0.9rem] lg:text-[0.95rem] font-bold text-gray-300 hover:text-white transition-colors duration-300 whitespace-nowrap"
                   >
                     {link.label}
                   </a>
                 ))}
               </div>
+              <button
+                type="button"
+                onClick={() => setIsPaletteOpen(true)}
+                className="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-gray-300 hover:text-white text-xs font-mono transition-colors cursor-pointer"
+                title="Quick Command Palette (Ctrl+K)"
+                aria-label="Open command palette"
+              >
+                <Command className="w-3.5 h-3.5 text-accent-warm" />
+                <span>K</span>
+              </button>
               <motion.a
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
@@ -213,6 +241,12 @@ export default function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <CommandPalette
+        isOpen={isPaletteOpen}
+        onClose={() => setIsPaletteOpen(false)}
+        resumeUrl={resumeUrl}
+      />
     </>
   );
 }
