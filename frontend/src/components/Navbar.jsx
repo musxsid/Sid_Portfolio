@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Download, Menu, X, Command } from "lucide-react";
+import { Download, Menu, X } from "lucide-react";
 import { portfolioApi } from "../services/api";
 import CommandPalette from "./CommandPalette";
 
@@ -163,16 +163,6 @@ export default function Navbar() {
                   </a>
                 ))}
               </div>
-              <button
-                type="button"
-                onClick={() => setIsPaletteOpen(true)}
-                className="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-gray-300 hover:text-white text-xs font-mono transition-colors cursor-pointer"
-                title="Quick Command Palette (Ctrl+K)"
-                aria-label="Open command palette"
-              >
-                <Command className="w-3.5 h-3.5 text-accent-warm" />
-                <span>K</span>
-              </button>
               <motion.a
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}

@@ -413,12 +413,12 @@ const SLIDES = [
   },
   {
     icon: "chevron",
-    title: "Windows 11 Desktop",
-    subtitle: "Click laptop to open desktop.",
+    title: "Interactive Studio",
+    subtitle: "Click laptop to explore projects & resume.",
   },
 ];
 
-function paintDisplayCanvas(ctx, w, h, scrollVal, elapsed, backdropCanvas, hoverIntensity) {
+function paintDisplayCanvas(ctx, w, h, scrollVal, elapsed, backdropCanvas, _hoverIntensity) {
   // Base dark OLED screen surface
   ctx.fillStyle = "#060404";
   ctx.fillRect(0, 0, w, h);
@@ -432,14 +432,6 @@ function paintDisplayCanvas(ctx, w, h, scrollVal, elapsed, backdropCanvas, hover
 
   // Blit pre-baked gradient backdrop in 1 draw call (zero per-frame gradient allocation)
   ctx.drawImage(backdropCanvas, 0, 0, w, h);
-
-  // Subtle architectural frame border inside screen (brightens warmly on hover)
-  ctx.strokeStyle =
-    hoverIntensity > 0.1
-      ? `rgba(255, 122, 69, ${0.14 + hoverIntensity * 0.35})`
-      : "rgba(255, 255, 255, 0.06)";
-  ctx.lineWidth = hoverIntensity > 0.1 ? 3 : 2;
-  ctx.strokeRect(20, 20, w - 40, h - 40);
 
   // Slide coordinate system cleanly scaled from virtual 1920x1200 layout
   const sx = w / 1920;

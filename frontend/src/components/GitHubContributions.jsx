@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, lazy, Suspense, useMemo } from "react";
-import { motion, AnimatePresence, useInView } from "framer-motion";
+import { motion, AnimatePresence, useInView, useScroll, useSpring, useTransform } from "framer-motion";
 import { 
   Flame, 
   Trophy, 
@@ -31,7 +31,19 @@ export default function GitHubContributions() {
   const [viewMode, setViewMode] = useState("2d"); // '2d' | '3d'
   const containerRef = useRef(null);
   const matrixRef = useRef(null);
-  const matrixInView = useInView(matrixRef, { once: false, amount: 0.22 });
+  const matrixInView = useInView(matrixRef, { once: false, amount: 0.12 });
+  const { scrollYProgress: matrixScroll } = useScroll({
+    target: matrixRef,
+    offset: ["start 98%", "center 68%"],
+  });
+  const smoothMatrix = useSpring(matrixScroll, {
+    stiffness: 95,
+    damping: 26,
+    mass: 0.4,
+  });
+  const matrixClip = useTransform(smoothMatrix, [0, 0.92], ["inset(0 100% 0 0)", "inset(0 0% 0 0)"]);
+  const cursorLeft = useTransform(smoothMatrix, [0, 0.92], ["0%", "100%"]);
+  const cursorOpacity = useTransform(smoothMatrix, [0, 0.04, 0.88, 0.96], [0, 1, 1, 0]);
 
   useEffect(() => {
     let isMounted = true;
@@ -327,38 +339,36 @@ export default function GitHubContributions() {
                   <span>Fri</span>
                 </motion.div>
 
-                {/* 52 Columns Building Left-to-Right with Multi-Direction Cell Assembly */}
-                <div className="flex gap-[4px] flex-grow justify-between pr-4">
-                  {weeks.map((week, wIdx) => (
-                    <div key={wIdx} className="flex flex-col gap-[4px]">
-                      {week.map((day, dIdx) => {
-                        const dirIdx = (wIdx + dIdx) % 4;
-                        const initX = dirIdx === 0 ? -14 : dirIdx === 1 ? 10 : dirIdx === 2 ? -8 : 0;
-                        const initY = dirIdx === 0 ? 0 : dirIdx === 1 ? -14 : dirIdx === 2 ? 14 : -10;
-                        return (
-                          <motion.div
+                {/* 52 Columns Scrubbed Smoothly Left-to-Right with Scroll + Ember Cursor Beam */}
+                <div className="relative flex-grow pr-4 overflow-hidden">
+                  <motion.div
+                    style={{ clipPath: matrixClip }}
+                    className="flex gap-[4px] justify-between will-change-[clip-path]"
+                  >
+                    {weeks.map((week, wIdx) => (
+                      <div key={wIdx} className="flex flex-col gap-[4px]">
+                        {week.map((day, dIdx) => (
+                          <div
                             key={dIdx}
-                            initial={{ opacity: 0, scale: 0.25, x: initX, y: initY }}
-                            animate={
-                              matrixInView
-                                ? { opacity: 1, scale: 1, x: 0, y: 0 }
-                                : { opacity: 0, scale: 0.25, x: initX, y: initY }
-                            }
-                            transition={{
-                              duration: 0.38,
-                              delay: Math.min(1.35, wIdx * 0.02 + dIdx * 0.015),
-                              ease: [0.16, 1, 0.3, 1],
-                            }}
                             onMouseEnter={(e) => handleMouseEnter(day, e)}
                             onMouseLeave={() => setHoveredDay(null)}
-                            className={`w-3.5 h-3.5 rounded-[3px] cursor-pointer transition-transform duration-150 hover:scale-135 hover:z-20 ${getLevelColor(
+                            className={`w-3.5 h-3.5 rounded-[3px] cursor-pointer transition-transform duration-150 hover:scale-125 hover:z-20 ${getLevelColor(
                               day.level
                             )}`}
                           />
-                        );
-                      })}
-                    </div>
-                  ))}
+                        ))}
+                      </div>
+                    ))}
+                  </motion.div>
+
+                  {/* Glowing Ember Cursor Beam Tracking Scroll Progress */}
+                  <motion.div
+                    aria-hidden="true"
+                    style={{ left: cursorLeft, opacity: cursorOpacity }}
+                    className="pointer-events-none absolute top-0 bottom-0 w-[2px] bg-gradient-to-b from-transparent via-[#ff6b2b] to-transparent shadow-[0_0_16px_rgba(255,107,43,0.95)] will-change-[left,opacity]"
+                  >
+                    <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#ff6b2b] shadow-[0_0_14px_#ff6b2b]" />
+                  </motion.div>
                 </div>
 
               </div>

@@ -111,9 +111,18 @@ function ProjectCarousel({ images, title, onOpenLightbox, embedded = false, onIn
       className={
         embedded
           ? "relative flex flex-col justify-between bg-[#070404] overflow-hidden group/media"
-          : "relative h-full min-h-[240px] sm:min-h-[320px] lg:min-h-[370px] flex flex-col justify-between bg-gradient-to-b from-[#0b0706] to-[#050404] overflow-hidden group/media rounded-2xl border border-white/12 shadow-[0_22px_55px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.08)]"
+          : "relative h-full min-h-[240px] sm:min-h-[320px] lg:min-h-[370px] flex flex-col justify-between bg-gradient-to-b from-[#0b0706] to-[#050404] overflow-hidden group/media rounded-2xl border border-white/12 hover:border-accent-warm/45 shadow-[0_22px_55px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.08)] hover:shadow-[0_26px_65px_rgba(0,0,0,0.88),0_0_32px_rgba(255,107,43,0.16)] transition-all duration-300"
       }
     >
+      {/* Subtle diagonal ember sheen sweep on hover */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-0 group-hover/media:opacity-100 transition-opacity duration-500 z-10"
+        style={{
+          background:
+            "radial-gradient(ellipse 65% 45% at 50% 0%, rgba(255,107,43,0.12) 0%, transparent 70%)",
+        }}
+      />
       {!embedded && (
         <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-accent-warm/50 to-transparent pointer-events-none z-20" />
       )}
@@ -198,26 +207,10 @@ function ProjectCarousel({ images, title, onOpenLightbox, embedded = false, onIn
               />
             ))}
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={prevImage}
-              className="w-6 h-6 flex items-center justify-center rounded-md bg-white/[0.07] hover:bg-accent-warm text-gray-300 hover:text-white border border-white/10 hover:border-accent-warm transition-colors cursor-pointer"
-              aria-label="Previous screenshot control"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-            </button>
-            <span className="text-[0.7rem] font-mono text-gray-300 tabular-nums min-w-[3.2rem] text-center">
+          <div className="flex items-center shrink-0">
+            <span className="px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-[0.7rem] font-mono text-gray-300 tabular-nums min-w-[3.2rem] text-center">
               {currentIndex + 1} / {images.length}
             </span>
-            <button
-              type="button"
-              onClick={nextImage}
-              className="w-6 h-6 flex items-center justify-center rounded-md bg-white/[0.07] hover:bg-accent-warm text-gray-300 hover:text-white border border-white/10 hover:border-accent-warm transition-colors cursor-pointer"
-              aria-label="Next screenshot control"
-            >
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
           </div>
         </div>
       )}
@@ -291,6 +284,7 @@ function WheelBrowserCard({
   onOpenLightbox,
 }) {
   const [browserSlideIdx, setBrowserSlideIdx] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
   const title = project.title || project.name;
   const domainLabel = project.liveUrl
     ? project.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
@@ -332,11 +326,6 @@ function WheelBrowserCard({
     [inStart, settleIn, settleOut, outEnd],
     [isFirst ? 0 : -12, 0, 0, isLast ? 0 : -12]
   );
-  const rotateY = useTransform(
-    smoothProgress,
-    [inStart, settleIn, settleOut, outEnd],
-    [isFirst ? -8.5 : -16, -8.5, -8.5, isLast ? -8.5 : -18]
-  );
   const opacity = useTransform(
     smoothProgress,
     [inStart, settleIn, settleOut, outEnd],
@@ -350,51 +339,61 @@ function WheelBrowserCard({
         y,
         scale,
         rotateZ,
-        rotateY,
-        rotateX: 2.2,
         opacity,
         willChange: "transform, opacity",
         pointerEvents: isActive ? "auto" : "none",
       }}
-      whileHover={isActive ? { rotateY: -1.5, rotateX: 0, scale: 1.015 } : undefined}
-      transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-      className="absolute inset-x-0 rounded-2xl border border-white/15 hover:border-accent-warm/45 bg-[#0b0706] shadow-[0_32px_90px_rgba(0,0,0,0.88),0_0_50px_rgba(255,107,43,0.08)] overflow-hidden transition-colors"
+      className="absolute inset-x-0"
     >
-      {/* Browser Window Chrome Top Bar */}
-      <div className="px-4 py-2.5 bg-[#120b09] border-b border-white/10 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 shrink-0">
-          <span className="w-2.5 h-2.5 rounded-full bg-white/25" />
-          <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
-          <span className="w-2.5 h-2.5 rounded-full bg-accent-warm/70" />
+      <motion.div
+        onMouseEnter={() => isActive && setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        initial={false}
+        animate={
+          isHovered && isActive
+            ? { rotateY: 0, rotateX: 0, scale: 1.015 }
+            : { rotateY: -10, rotateX: 2.2, scale: 1 }
+        }
+        transition={{ type: "spring", stiffness: 260, damping: 26, mass: 0.55 }}
+        style={{ transformStyle: "preserve-3d", willChange: "transform" }}
+        className="rounded-2xl border border-white/15 hover:border-accent-warm/45 bg-[#0b0706] shadow-[0_32px_90px_rgba(0,0,0,0.88),0_0_50px_rgba(255,107,43,0.08)] hover:shadow-[0_36px_95px_rgba(0,0,0,0.92),0_0_40px_rgba(255,107,43,0.18)] overflow-hidden transition-colors duration-300"
+      >
+        {/* Browser Window Chrome Top Bar */}
+        <div className="px-4 py-2.5 bg-[#120b09] border-b border-white/10 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="w-2.5 h-2.5 rounded-full bg-white/25" />
+            <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
+            <span className="w-2.5 h-2.5 rounded-full bg-accent-warm/70" />
+          </div>
+
+          <span className="font-mono text-[0.68rem] text-gray-400 truncate">
+            {domainLabel}
+          </span>
+
+          <button
+            type="button"
+            onClick={() => onOpenLightbox(project.images, browserSlideIdx, title)}
+            className="p-1.5 rounded-md bg-white/[0.06] hover:bg-accent-warm text-gray-300 hover:text-white transition-colors cursor-pointer shrink-0"
+            aria-label={`Inspect ${title} fullscreen`}
+          >
+            <Maximize2 className="w-3.5 h-3.5" />
+          </button>
         </div>
 
-        <span className="font-mono text-[0.68rem] text-gray-400 truncate">
-          {domainLabel}
-        </span>
-
-        <button
-          type="button"
-          onClick={() => onOpenLightbox(project.images, browserSlideIdx, title)}
-          className="p-1.5 rounded-md bg-white/[0.06] hover:bg-accent-warm text-gray-300 hover:text-white transition-colors cursor-pointer shrink-0"
-          aria-label={`Inspect ${title} fullscreen`}
-        >
-          <Maximize2 className="w-3.5 h-3.5" />
-        </button>
-      </div>
-
-      {project.images?.length > 0 ? (
-        <ProjectCarousel
-          images={project.images}
-          title={title}
-          embedded
-          onIndexChange={setBrowserSlideIdx}
-          onOpenLightbox={onOpenLightbox}
-        />
-      ) : (
-        <div className="p-4 sm:p-5 bg-[#070404]">
-          <ArchitectureStageVisual project={project} />
-        </div>
-      )}
+        {project.images?.length > 0 ? (
+          <ProjectCarousel
+            images={project.images}
+            title={title}
+            embedded
+            onIndexChange={setBrowserSlideIdx}
+            onOpenLightbox={onOpenLightbox}
+          />
+        ) : (
+          <div className="p-4 sm:p-5 bg-[#070404]">
+            <ArchitectureStageVisual project={project} />
+          </div>
+        )}
+      </motion.div>
     </motion.div>
   );
 }
@@ -607,10 +606,10 @@ function VerticalArchiveRow({ project, index, isStaged, onSelectStage, onOpenLig
             onSelectStage(project);
           }
         }}
-        className={`group py-4.5 px-3 sm:px-6 transition-all duration-200 relative border-l-2 cursor-pointer ${
+        className={`group py-4.5 px-3 sm:px-6 transition-all duration-300 relative border-l-2 cursor-pointer overflow-hidden ${
           isStaged
-            ? "bg-white/[0.055] border-accent-warm"
-            : "border-transparent hover:border-accent-warm hover:bg-white/[0.03]"
+            ? "bg-gradient-to-r from-accent-warm/10 via-white/[0.04] to-transparent border-accent-warm"
+            : "border-transparent hover:border-accent-warm hover:bg-gradient-to-r hover:from-accent-warm/[0.08] hover:via-white/[0.03] hover:to-transparent"
         }`}
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
