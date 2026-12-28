@@ -33,6 +33,23 @@ const FILTER_TABS = [
   { id: "backend", label: "Backend & Systems" },
 ];
 
+const SHOWCASE_ORDER = [
+  ["git in bits", "git-in-bits", "gitinbits", "gibs"],
+  ["omnistay", "omni-stay"],
+  ["triage"],
+  ["simply audio", "simply-audio", "simplyaudio"],
+];
+
+function getShowcaseRank(project) {
+  const haystack = `${project.id || ""} ${project.title || ""}`.toLowerCase();
+  for (let i = 0; i < SHOWCASE_ORDER.length; i++) {
+    if (SHOWCASE_ORDER[i].some((term) => haystack.includes(term))) {
+      return i;
+    }
+  }
+  return Infinity;
+}
+
 function classifyProject(project) {
   const haystack = [
     project.id,
@@ -773,6 +790,9 @@ export default function Projects() {
     portfolioApi.getGitHubProjects().then((data) => {
       if (isMounted && Array.isArray(data)) {
         const sorted = [...data].sort((a, b) => {
+          const aRank = getShowcaseRank(a);
+          const bRank = getShowcaseRank(b);
+          if (aRank !== bRank) return aRank - bRank;
           const aHas = a.images && a.images.length > 0;
           const bHas = b.images && b.images.length > 0;
           if (aHas && !bHas) return -1;
@@ -791,7 +811,7 @@ export default function Projects() {
     return projects.filter((proj) => classifyProject(proj).has(activeFilter));
   }, [projects, activeFilter]);
 
-  const showcaseProjects = useMemo(() => filteredProjects.slice(0, 5), [filteredProjects]);
+  const showcaseProjects = useMemo(() => filteredProjects.slice(0, 4), [filteredProjects]);
   const stageProjects = useMemo(() => {
     if (!stagedProject) return showcaseProjects;
     const alreadyIn = showcaseProjects.some((p) => p.id === stagedProject.id);
@@ -868,7 +888,7 @@ export default function Projects() {
       setShowAllArchive(true);
       setStagedProject(match);
 
-      const allShowcase = projects.slice(0, 5);
+      const allShowcase = projects.slice(0, 4);
       const existingIdx = allShowcase.findIndex((p) => p.id === match.id);
       const targetIdx = existingIdx >= 0 ? existingIdx : 0;
       const nextTotal = existingIdx >= 0 ? allShowcase.length : allShowcase.length + 1;
