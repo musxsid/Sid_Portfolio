@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -22,7 +22,6 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { portfolioApi } from "../services/api";
-import GalaxyCockpit3D from "./GalaxyCockpit3D";
 import MiniArcadeGames from "./MiniArcadeGames";
 
 // ---------------------------------------------------------------------------
@@ -47,18 +46,6 @@ function Win11ThisPcIcon({ className = "w-8 h-8" }) {
       <path d="M7 20C14 14 23 23 33 15V25H7V20Z" fill="#0284c7" />
       <rect x="16" y="28" width="8" height="4" fill="#64748b" />
       <rect x="11" y="32" width="18" height="3" rx="1.5" fill="#94a3b8" stroke="#0f172a" strokeWidth="1.5" />
-    </svg>
-  );
-}
-
-function Win11UfoIcon({ className = "w-8 h-8" }) {
-  return (
-    <svg viewBox="0 0 40 40" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="20" cy="24" rx="15" ry="6" fill="#6366f1" stroke="#1e1b4b" strokeWidth="2" />
-      <path d="M12 19C12 12 28 12 28 19" fill="#bae6fd" stroke="#1e1b4b" strokeWidth="2" />
-      <circle cx="12" cy="24" r="2" fill="#fbbf24" />
-      <circle cx="20" cy="25.5" r="2.2" fill="#ff7a45" />
-      <circle cx="28" cy="24" r="2" fill="#34d399" />
     </svg>
   );
 }
@@ -125,14 +112,6 @@ const DESKTOP_APPS = [
     winTitle: "This PC — Siddharth Portfolio",
     Icon: Win11ThisPcIcon,
     defaultMaximized: false,
-  },
-  {
-    id: "galaxy",
-    title: "UFO Galaxy Tour",
-    short: "UFO 3D",
-    winTitle: "UFO Galaxy Tour — 3D Spaceship",
-    Icon: Win11UfoIcon,
-    defaultMaximized: true,
   },
   {
     id: "games",
@@ -391,12 +370,13 @@ export default function SidOSWorkstation({ isOpen, onClose }) {
 
   const activeMeta = DESKTOP_APPS.find((a) => a.id === activeApp) || DESKTOP_APPS[0];
   const ActiveIcon = activeMeta.Icon;
-  const isGalaxyApp = activeApp === "galaxy";
   const isGamesApp = activeApp === "games";
 
-  return createPortal(
-    <AnimatePresence>
-      {isOpen && (
+  return (
+    <>
+      {createPortal(
+        <AnimatePresence>
+          {isOpen && (
         <motion.div
           role="dialog"
           aria-modal="true"
@@ -427,24 +407,29 @@ export default function SidOSWorkstation({ isOpen, onClose }) {
               {/* DESKTOP ICONS & OPEN WINDOWS */}
               <div className="relative flex-1 min-h-0 p-3 sm:p-5 overflow-hidden z-10">
                 {/* LEFT COLUMN: CARTOONY WINDOWS 11 DESKTOP SHORTCUTS (NO BOXED CARDS!) */}
-                <div className="grid grid-cols-3 sm:flex sm:flex-col gap-3 w-full sm:w-28 z-10 relative">
+                <div className="grid grid-cols-3 sm:flex sm:flex-col gap-3 w-full sm:w-28 z-30 relative">
                   {DESKTOP_APPS.map((app) => {
                     const AppSvg = app.Icon;
                     return (
-                      <button
-                        key={app.id}
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openApp(app.id);
-                        }}
-                        className="group flex flex-col items-center justify-center gap-1 p-2 rounded-xl hover:bg-white/20 active:scale-95 transition-all cursor-pointer"
-                      >
-                        <AppSvg className="w-10 h-10 sm:w-11 sm:h-11 drop-shadow-[0_4px_8px_rgba(15,23,42,0.5)] group-hover:-translate-y-0.5 transition-transform" />
-                        <span className="font-cartoon text-[0.72rem] sm:text-xs font-semibold text-white text-center leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-                          {app.title}
-                        </span>
-                      </button>
+                      <div key={app.id} className="relative flex items-center">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openApp(app.id);
+                          }}
+                          onDoubleClick={(e) => {
+                            e.stopPropagation();
+                            openApp(app.id);
+                          }}
+                          className="group relative w-full flex flex-col items-center justify-center gap-1 p-2 rounded-xl hover:bg-white/20 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <AppSvg className="relative z-10 w-10 h-10 sm:w-11 sm:h-11 drop-shadow-[0_4px_8px_rgba(15,23,42,0.5)] group-hover:-translate-y-0.5 transition-transform" />
+                          <span className="relative z-10 font-cartoon text-[0.72rem] sm:text-xs font-semibold text-white text-center leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+                            {app.title}
+                          </span>
+                        </button>
+                      </div>
                     );
                   })}
                 </div>
@@ -460,7 +445,7 @@ export default function SidOSWorkstation({ isOpen, onClose }) {
                       transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                       onClick={(e) => e.stopPropagation()}
                       className={`z-20 flex flex-col overflow-hidden rounded-[14px] border-2 border-[#ff6b2b]/25 shadow-[0_14px_0_rgba(0,0,0,0.45),0_26px_75px_rgba(0,0,0,0.8)] ${
-                        isGalaxyApp || isGamesApp
+                        isGamesApp
                           ? "bg-[#090608]"
                           : "bg-[#0c0706]/95 backdrop-blur-2xl text-gray-100"
                       } ${
@@ -522,13 +507,6 @@ export default function SidOSWorkstation({ isOpen, onClose }) {
                                 </span>
                                 <button
                                   type="button"
-                                  onClick={() => openApp("galaxy")}
-                                  className="hover:text-[#ff6b2b] cursor-pointer transition-colors"
-                                >
-                                  3D Galaxy Flight
-                                </button>
-                                <button
-                                  type="button"
                                   onClick={() => openApp("projects")}
                                   className="hover:text-[#ff6b2b] cursor-pointer transition-colors"
                                 >
@@ -551,25 +529,16 @@ export default function SidOSWorkstation({ isOpen, onClose }) {
                                 </h2>
                                 <p className="text-sm sm:text-base text-gray-300 leading-relaxed mt-3 max-w-lg font-medium">
                                   Software Engineer building fast backend services, reliable AI assistants,
-                                  and playful 3D interactive websites. Hop into the 3D spaceship tour or
-                                  launch built-in games right here.
+                                  and interactive web experiences. Explore my projects or launch built-in
+                                  games right here.
                                 </p>
 
                                 {/* Chunky Tactile Win11 Buttons with Orange Accent */}
                                 <div className="flex flex-wrap items-center gap-3 mt-6">
                                   <button
                                     type="button"
-                                    onClick={() => openApp("galaxy")}
-                                    className="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-[#ff6b2b] hover:bg-[#ff7a45] text-[#080504] font-cartoon text-sm sm:text-base font-bold shadow-[0_4px_0_#9a3412] active:translate-y-0.5 transition-all cursor-pointer"
-                                  >
-                                    <Win11UfoIcon className="w-5 h-5" />
-                                    <span>Enter 3D UFO Galaxy Tour</span>
-                                  </button>
-
-                                  <button
-                                    type="button"
                                     onClick={() => openApp("games")}
-                                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 hover:border-[#ff6b2b]/50 text-gray-100 font-cartoon text-sm font-bold shadow-[0_3px_0_rgba(0,0,0,0.45)] active:translate-y-0.5 transition-all cursor-pointer"
+                                    className="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-[#ff6b2b] hover:bg-[#ff7a45] text-[#080504] font-cartoon text-sm sm:text-base font-bold shadow-[0_4px_0_#9a3412] active:translate-y-0.5 transition-all cursor-pointer"
                                   >
                                     <Win11GamepadIcon className="w-5 h-5" />
                                     <span>Play Games</span>
@@ -589,11 +558,6 @@ export default function SidOSWorkstation({ isOpen, onClose }) {
                               {/* Right Column: Clean Open Bold Callouts */}
                               <div className="space-y-5 lg:border-l lg:border-white/12 lg:pl-8">
                                 {[
-                                  {
-                                    accent: "#ff6b2b",
-                                    title: "3D Cartoon UFO Experience",
-                                    desc: "Pilot inside a modeled 3D saucer cockpit and explore each portfolio city.",
-                                  },
                                   {
                                     accent: "#f59e0b",
                                     title: "Scalable Systems & AI",
@@ -646,15 +610,6 @@ export default function SidOSWorkstation({ isOpen, onClose }) {
                               </div>
                             </div>
                           </div>
-                        )}
-
-                        {/* -------- APP 2: 3D CARTOON UFO BRIDGE -------- */}
-                        {activeApp === "galaxy" && (
-                          <GalaxyCockpit3D
-                            resumeUrl={resumeUrl}
-                            onNavigateSection={navigateToSection}
-                            onLaunchProject={launchProjectOnPage}
-                          />
                         )}
 
                         {/* -------- APP 3: ARCADE HUB -------- */}
@@ -790,14 +745,14 @@ export default function SidOSWorkstation({ isOpen, onClose }) {
                     >
                       <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-white/[0.06] border border-white/12 text-xs text-gray-400 mb-4">
                         <Search className="w-3.5 h-3.5 text-[#ff6b2b]" />
-                        <span>Search apps, projects, or galaxy planets...</span>
+                        <span>Search apps or projects...</span>
                       </div>
 
                       <div className="flex items-center justify-between mb-3">
                         <span className="font-cartoon text-xs font-bold text-white">Pinned Apps</span>
                         <button
                           type="button"
-                          onClick={() => openApp("galaxy")}
+                          onClick={() => openApp("projects")}
                           className="font-cartoon text-xs font-bold text-[#ff6b2b] hover:underline cursor-pointer"
                         >
                           All Apps →
@@ -943,6 +898,8 @@ export default function SidOSWorkstation({ isOpen, onClose }) {
         </motion.div>
       )}
     </AnimatePresence>,
-    document.body
+        document.body
+      )}
+    </>
   );
 }
