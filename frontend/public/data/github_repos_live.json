@@ -212,7 +212,21 @@
     "forks": 0,
     "featured": false,
     "updatedAt": "2026-09-15T06:41:47Z",
-    "images": []
+    "images": [
+      "/projects/triage/landing page .jpg",
+      "/projects/triage/landing page 2.jpg",
+      "/projects/triage/home page .jpg",
+      "/projects/triage/features.jpg",
+      "/projects/triage/ai asistant brainsotrm with complete integration .jpg",
+      "/projects/triage/spark ai studio.jpg",
+      "/projects/triage/floatin ai assistant .jpg",
+      "/projects/triage/note ai assistant .jpg",
+      "/projects/triage/noteeditor.jpg",
+      "/projects/triage/whiteboard.jpg",
+      "/projects/triage/calender integration .jpg",
+      "/projects/triage/google mail client integration .jpg",
+      "/projects/triage/signup and login page .jpg"
+    ]
   },
   {
     "id": "JobHive",
